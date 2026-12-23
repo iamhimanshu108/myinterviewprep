@@ -5,6 +5,7 @@ import { useContent } from '../lib/content';
 import { highlightToVsCodeLines } from '../lib/highlightVsCode';
 import { STACK_KEYS } from '../lib/stacks';
 import { FLOW_TOPICS, STACK_CONFIG } from './Header';
+import { AccountButton } from './AccountButton';
 import { Logo } from './Logo';
 import { SiteFooter } from './SiteFooter';
 import { ThemeToggle } from './ThemeToggle';
@@ -84,6 +85,7 @@ export const LandingPage: React.FC = () => {
             <Link to="/practice" className="hover:text-ink">Practice</Link>
           </nav>
           <ThemeToggle />
+          <AccountButton />
         </div>
       </header>
 

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Bookmark, Search, X } from 'lucide-react';
 import { TechStack, ViewMode, BackendWorkflowTopic } from '../types';
+import { AccountButton } from './AccountButton';
 import { Logo } from './Logo';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -154,6 +155,7 @@ export const Header: React.FC<HeaderProps> = ({
             </>
           )}
           <ThemeToggle />
+          <AccountButton />
         </div>
 
         <div className="h-11 md:hidden">
