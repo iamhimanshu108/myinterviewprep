@@ -7,8 +7,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { TechStack, ViewMode, Question, Difficulty, BackendWorkflowTopic } from '../types';
-import { BACKEND_WORKFLOWS } from '../data/backendWorkflowsData';
-import { QUESTIONS_DATA } from '../data/questionsData';
+import { useContent } from '../lib/content';
 import { Header, STACK_CONFIG } from './Header';
 import { QuestionCard } from './QuestionCard';
 import { BackendWorkflowViewer } from './BackendWorkflowViewer';
@@ -32,6 +31,7 @@ export function DashboardLayout() {
   const { topicId, stackId } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
+  const content = useContent();
   // Navigation & Filtering
   const [selectedStack, setSelectedStack] = useState<TechStack>('all');
   const [selectedTopic, setSelectedTopic] = useState<string>('all');
@@ -149,7 +149,7 @@ export function DashboardLayout() {
 
   // Filtered questions
   const filteredQuestions = useMemo(() => {
-    return QUESTIONS_DATA.filter((q) => {
+    return (content?.questions ?? []).filter((q) => {
       // Stack filter
       if (selectedStack !== 'all' && q.stack !== selectedStack) {
         return false;
@@ -184,7 +184,7 @@ export function DashboardLayout() {
       }
       return true;
     });
-  }, [selectedStack, selectedTopic, selectedDifficulty, bookmarkedOnly, bookmarkedIds, animatedCodeOnly, searchQuery]);
+  }, [content, selectedStack, selectedTopic, selectedDifficulty, bookmarkedOnly, bookmarkedIds, animatedCodeOnly, searchQuery]);
 
   // Group filtered questions by stack and topic, sorted Beginner to Advanced
   const { groupedByStackAndTopic, questionNumberMap } = useMemo(() => {
@@ -329,7 +329,7 @@ export function DashboardLayout() {
       />
 
       {/* Main Content Area */}
-      {isTransitioning ? (
+      {isTransitioning || !content ? (
         <div className="flex-1 flex flex-col items-center justify-center min-h-[60vh] animate-fade-in">
           <Loader2 className="w-10 h-10 text-sky-500 animate-spin mb-4" />
           <p className="text-slate-400 font-medium text-sm animate-pulse">Loading content...</p>
