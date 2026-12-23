@@ -108,7 +108,11 @@ export const AccountDialog: React.FC<AccountDialogProps> = ({ user, clientId, on
               Keep your done and saved questions in your Google account and pick up on any device. What is on this device now comes with
               you.
             </p>
-            <div ref={buttonRef} className={`mt-5 flex min-h-11 justify-center ${isBusy ? 'pointer-events-none opacity-60' : ''}`} />
+            {/* Google's frame is light only. In a dark page the browser would paint a white box behind it. */}
+            <div
+              ref={buttonRef}
+              className={`mt-5 flex min-h-11 justify-center [color-scheme:light] ${isBusy ? 'pointer-events-none opacity-60' : ''}`}
+            />
             <p className="mt-4 text-sm text-muted">We store only your name, email and progress.</p>
           </>
         )}
