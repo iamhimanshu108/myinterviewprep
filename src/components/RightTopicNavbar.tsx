@@ -1,20 +1,7 @@
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { TechStack, Question, Difficulty } from '../types';
+import React, { useState } from 'react';
+import { TechStack, Question } from '../types';
 import { STACK_CONFIG } from './Header';
-import { 
-  CheckCircle2, 
-  ChevronDown, 
-  ChevronRight, 
-  Compass, 
-  ListTree, 
-  ArrowUp,
-  ChevronsUpDown,
-  BookOpen,
-  PanelLeftClose,
-  Eye,
-  EyeOff
-} from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, ChevronsDownUp, ChevronsUpDown, PanelLeftClose } from 'lucide-react';
 
 interface TopicGroup {
   topic: string;
@@ -30,12 +17,6 @@ interface RightTopicNavbarProps {
   onSelectTopic: (topicSlug: string) => void;
   onToggleHide?: () => void;
 }
-
-const DIFFICULTY_DOT: Record<Difficulty, string> = {
-  Beginner: 'bg-emerald-400',
-  Intermediate: 'bg-amber-400',
-  Advanced: 'bg-rose-400'
-};
 
 export const RightTopicNavbar: React.FC<RightTopicNavbarProps> = ({
   groupedByStackAndTopic,
@@ -78,206 +59,100 @@ export const RightTopicNavbar: React.FC<RightTopicNavbarProps> = ({
     }
   };
 
-  const handleScrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
   if (totalQuestions === 0) return null;
 
+  const iconButton = 'flex h-9 w-9 items-center justify-center rounded-md text-muted hover:bg-surface hover:text-ink';
+
   return (
-    <nav 
-      aria-label="Topics and Questions Navigation"
-      className="bg-slate-900/75 backdrop-blur-md border border-slate-800 rounded-2xl p-3.5 shadow-xl space-y-3.5 select-none font-sans"
-    >
-      {/* Navbar Header */}
-      <div className="pb-3 border-b border-slate-800/80 space-y-2">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-lg bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-400 shrink-0">
-              <ListTree className="w-3.5 h-3.5" />
-            </div>
-            <div>
-              <span className="text-xs font-bold text-slate-200 tracking-tight block">
-                Topics &amp; Questions
-              </span>
-              <span className="text-[10px] font-mono text-slate-400">
-                {allTopicGroups.length} Topics • {totalQuestions} Questions
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1">
-            <button
-              onClick={handleToggleAllSubmenus}
-              className="p-1 rounded-md text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition-colors"
-              title={collapsedTopics.size > 0 ? "Show all question submenus" : "Hide all question submenus"}
-            >
-              {collapsedTopics.size > 0 ? (
-                <Eye className="w-3.5 h-3.5" />
-              ) : (
-                <EyeOff className="w-3.5 h-3.5" />
-              )}
+    <nav aria-label="Topics and questions" className="flex h-[calc(100vh-var(--header-height))] flex-col border-r border-rule pt-8">
+      <div className="pb-4 pr-4">
+        <div className="flex items-center">
+          <h2 className="flex-1 font-semibold">Contents</h2>
+          <button
+            type="button"
+            onClick={handleToggleAllSubmenus}
+            className={iconButton}
+            title={collapsedTopics.size > 0 ? 'Show questions' : 'Show topics only'}
+            aria-label={collapsedTopics.size > 0 ? 'Show questions' : 'Show topics only'}
+          >
+            {collapsedTopics.size > 0 ? <ChevronsUpDown className="h-4 w-4" /> : <ChevronsDownUp className="h-4 w-4" />}
+          </button>
+          {onToggleHide && (
+            <button type="button" onClick={onToggleHide} className={iconButton} title="Hide contents" aria-label="Hide contents">
+              <PanelLeftClose className="h-4 w-4" />
             </button>
-
-            {onToggleHide && (
-              <button
-                onClick={onToggleHide}
-                className="p-1 rounded-md text-slate-400 hover:text-amber-400 hover:bg-slate-800 transition-colors"
-                title="Hide sidebar"
-              >
-                <PanelLeftClose className="w-4 h-4" />
-              </button>
-            )}
-          </div>
+          )}
         </div>
-
-        {/* Mini Progress Bar */}
-        <div className="space-y-1">
-          <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
-            <span>Progress: {completedCount}/{totalQuestions}</span>
-            <span className="text-emerald-400 font-semibold">{progressPercent}%</span>
-          </div>
-          <div className="w-full bg-slate-950 rounded-full h-1.5 overflow-hidden border border-slate-800">
-            <div 
-              className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-300 rounded-full"
-              style={{ width: `${progressPercent}%` }}
-            />
-          </div>
+        <div className="mt-2 h-1 overflow-hidden rounded-full bg-rule">
+          <div className="h-full bg-ok transition-all" style={{ width: `${progressPercent}%` }} />
         </div>
+        <p className="mt-2 text-sm tabular-nums text-muted">
+          {completedCount} of {totalQuestions} done
+        </p>
       </div>
 
-      {/* Topics & Questions List */}
-      <div className="space-y-4 max-h-[calc(100vh-14rem)] overflow-y-auto pr-1 scrollbar-thin">
+      <div className="min-h-0 flex-1 space-y-6 overflow-y-auto pb-10 pr-4 [scrollbar-width:thin]">
         {(Object.keys(groupedByStackAndTopic) as (keyof typeof groupedByStackAndTopic)[]).map((stackKey) => {
           const topicGroups = groupedByStackAndTopic[stackKey];
           if (!topicGroups || topicGroups.length === 0) return null;
 
-          const stackCfg = STACK_CONFIG[stackKey];
-
           return (
-            <div key={stackKey} className="space-y-2">
-              {/* Stack Header Badge */}
-              <div className="flex items-center gap-1.5 px-1 text-[11px] font-semibold text-slate-300">
-                <span>{stackCfg.icon}</span>
-                <span className={stackCfg.color}>{stackCfg.label}</span>
-              </div>
+            <div key={stackKey}>
+              <h3 className="mb-1 text-sm text-muted">{STACK_CONFIG[stackKey].label}</h3>
+              {topicGroups.map((group) => {
+                const topicSlug = group.topic.toLowerCase().replace(/[^a-z0-9]/g, '-');
+                const isCollapsed = collapsedTopics.has(group.topic);
+                const isTopicActive = activeId === `topic-section-${topicSlug}`;
 
-              {/* Topics under this stack */}
-              <div className="space-y-2 pl-1 border-l border-slate-800/80 ml-1.5">
-                {topicGroups.map((group) => {
-                  const topicSlug = group.topic.toLowerCase().replace(/[^a-z0-9]/g, '-');
-                  const isCollapsed = collapsedTopics.has(group.topic);
-                  const isTopicActive = activeId === `topic-${topicSlug}`;
-                  const topicCompletedCount = group.questions.filter((q) => completedIds.includes(q.id)).length;
-
-                  return (
-                    <div key={group.topic} className="space-y-1">
-                      {/* Topic Item Button */}
-                      <div 
-                        className={`group flex items-center justify-between gap-1.5 px-2 py-1.5 rounded-lg text-xs transition-all cursor-pointer ${
-                          isTopicActive
-                            ? 'bg-sky-500/15 text-sky-300 font-semibold border border-sky-500/30 shadow-sm'
-                            : 'text-slate-300 hover:bg-slate-800/60 hover:text-white'
-                        }`}
+                return (
+                  <div key={group.topic} className="mb-2">
+                    <div className="flex items-start">
+                      <button
+                        type="button"
                         onClick={() => onSelectTopic(topicSlug)}
+                        className={`min-w-0 flex-1 py-1.5 text-left text-sm font-medium leading-snug hover:text-accent ${isTopicActive ? 'text-accent' : ''}`}
                       >
-                        <div className="flex items-center gap-1.5 min-w-0 flex-1">
-                          <span className="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0" />
-                          <span className="truncate text-[11.5px] leading-tight font-medium" title={group.topic}>
-                            {group.topic}
-                          </span>
-                        </div>
-
-                        <div className="flex items-center gap-1 shrink-0">
-                          <span className="text-[10px] font-mono text-slate-400 bg-slate-800/80 px-1.5 py-0.5 rounded">
-                            {topicCompletedCount}/{group.questions.length}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              toggleTopicCollapse(group.topic);
-                            }}
-                            className="p-0.5 text-slate-400 hover:text-slate-200"
-                          >
-                            {isCollapsed ? (
-                              <ChevronRight className="w-3 h-3" />
-                            ) : (
-                              <ChevronDown className="w-3 h-3" />
-                            )}
-                          </button>
-                        </div>
-                      </div>
-
-                      {/* Submenu: Questions under this topic */}
-                      <AnimatePresence initial={false}>
-                        {!isCollapsed && (
-                          <motion.div
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: 'auto', opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            transition={{ duration: 0.25, ease: 'easeInOut' }}
-                            className="overflow-hidden"
-                          >
-                            <div className="space-y-0.5 pl-3 border-l border-slate-800/60 ml-2.5 my-1">
-                              {group.questions.map((q) => {
-                                const qNum = questionNumberMap.get(q.id);
-                                const isCompleted = completedIds.includes(q.id);
-                                const isQuestionActive = activeId === `question-card-${q.id}`;
-
-                                return (
-                                  <button
-                                    key={q.id}
-                                    onClick={() => onSelectQuestion(q.id)}
-                                    className={`w-full flex items-center gap-1.5 px-2 py-1 rounded text-left text-[11px] transition-all ${
-                                      isQuestionActive
-                                        ? 'bg-sky-500/20 text-sky-200 font-semibold border-l-2 border-sky-400 pl-1.5'
-                                        : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
-                                    }`}
-                                    title={q.title}
-                                  >
-                                    {isCompleted ? (
-                                      <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0" />
-                                    ) : (
-                                      <span 
-                                        className={`w-1.5 h-1.5 rounded-full shrink-0 ${DIFFICULTY_DOT[q.difficulty]}`}
-                                        title={q.difficulty}
-                                      />
-                                    )}
-
-                                    <span className="font-mono text-[10px] text-sky-400/90 shrink-0 font-medium">
-                                      Q{qNum}
-                                    </span>
-
-                                    <span className="truncate flex-1">
-                                      {q.title}
-                                    </span>
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
+                        {group.topic}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => toggleTopicCollapse(group.topic)}
+                        aria-expanded={!isCollapsed}
+                        aria-label={`${isCollapsed ? 'Show' : 'Hide'} questions in ${group.topic}`}
+                        className="p-2 text-muted hover:text-ink"
+                      >
+                        {isCollapsed ? <ChevronRight className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                      </button>
                     </div>
-                  );
-                })}
-              </div>
+
+                    {!isCollapsed &&
+                      group.questions.map((q) => {
+                        const isCompleted = completedIds.includes(q.id);
+                        const isActive = activeId === `question-card-${q.id}`;
+                        return (
+                          <button
+                            key={q.id}
+                            type="button"
+                            onClick={() => onSelectQuestion(q.id)}
+                            aria-current={isActive ? 'location' : undefined}
+                            title={q.title}
+                            className={`flex w-full items-center gap-2 rounded-md px-2 py-1 text-left text-sm ${
+                              isActive ? 'bg-surface font-medium text-ink' : 'text-muted hover:text-ink'
+                            }`}
+                          >
+                            <span className="w-6 shrink-0 text-right tabular-nums">
+                              {isCompleted ? <Check className="ml-auto h-3.5 w-3.5 text-ok" aria-label="Done" /> : questionNumberMap.get(q.id)}
+                            </span>
+                            <span className="truncate">{q.title}</span>
+                          </button>
+                        );
+                      })}
+                  </div>
+                );
+              })}
             </div>
           );
         })}
-      </div>
-
-      {/* Footer Quick Action */}
-      <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500 font-mono">
-        <span>Quick Navigation</span>
-        <button
-          onClick={handleScrollToTop}
-          className="flex items-center gap-1 text-slate-400 hover:text-sky-400 transition-colors"
-        >
-          <ArrowUp className="w-3 h-3" />
-          <span>Top</span>
-        </button>
       </div>
     </nav>
   );

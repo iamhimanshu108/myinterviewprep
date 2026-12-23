@@ -1,106 +1,168 @@
-import React from 'react';
-import { motion } from 'motion/react';
+import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Sparkles, ArrowRight, Code2, Terminal, Database } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
+import { useContent } from '../lib/content';
+import { highlightToVsCodeLines } from '../lib/highlightVsCode';
+import { STACK_KEYS } from '../lib/stacks';
+import { FLOW_TOPICS, STACK_CONFIG } from './Header';
+import { Logo } from './Logo';
+import { SiteFooter } from './SiteFooter';
+import { ThemeToggle } from './ThemeToggle';
+
+const SAMPLE_CODE = `for (var i = 0; i < 3; i++) {
+  setTimeout(() => console.log(i), 0);
+}`;
+const SAMPLE_OPTIONS = ['0, 1, 2', '3, 3, 3', 'undefined, three times'];
+const SAMPLE_ANSWER = 1;
+
+function SampleQuestion() {
+  const [choice, setChoice] = useState<number | null>(null);
+  const lines = useMemo(() => highlightToVsCodeLines(SAMPLE_CODE, 'javascript'), []);
+
+  return (
+    <section aria-label="Sample question" className="min-w-0 rounded-lg border border-rule bg-surface p-5 sm:p-6">
+      <h2 className="text-lg font-semibold">What does this print?</h2>
+      <pre className="vscode-editor mt-4 overflow-x-auto rounded-md p-4 text-[13px] leading-relaxed">
+        {lines.map((line) => (
+          <div key={line.lineNumber} dangerouslySetInnerHTML={{ __html: line.html || '&nbsp;' }} />
+        ))}
+      </pre>
+      <div className="mt-4 space-y-2">
+        {SAMPLE_OPTIONS.map((option, i) => {
+          const isAnswer = i === SAMPLE_ANSWER;
+          let state = 'border-rule bg-paper enabled:hover:border-ink';
+          if (choice !== null && isAnswer) state = 'border-ok bg-paper text-ok';
+          else if (choice === i) state = 'border-bad bg-paper text-bad';
+          return (
+            <button
+              key={option}
+              type="button"
+              disabled={choice !== null}
+              onClick={() => setChoice(i)}
+              className={`flex min-h-11 w-full items-center justify-between rounded-md border px-3.5 text-left font-mono text-sm ${state}`}
+            >
+              {option}
+              {choice !== null && isAnswer && <span className="font-sans font-medium">Correct answer</span>}
+              {choice === i && !isAnswer && <span className="font-sans font-medium">Your answer</span>}
+            </button>
+          );
+        })}
+      </div>
+      {choice === null ? (
+        <p className="mt-4 text-sm text-muted">Pick an answer to see the explanation.</p>
+      ) : (
+        <p role="status" className="mt-4 text-sm leading-relaxed">
+          <code className="font-mono">var</code> creates one <code className="font-mono">i</code> for the whole loop. The callbacks run after
+          the loop ends, when it is already 3. With <code className="font-mono">let</code>, each turn gets its own{' '}
+          <code className="font-mono">i</code>.
+        </p>
+      )}
+    </section>
+  );
+}
+
+const rowClass =
+  'group flex min-h-12 items-center justify-between gap-3 border-b border-rule py-2.5 font-medium transition-colors hover:border-ink';
 
 export const LandingPage: React.FC = () => {
+  const content = useContent();
+  const questionCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    content?.questions.forEach((q) => counts.set(q.stack, (counts.get(q.stack) ?? 0) + 1));
+    return counts;
+  }, [content]);
+
   return (
-    <div className="relative min-h-screen bg-slate-950 text-slate-100 overflow-hidden font-sans flex flex-col items-center justify-center">
-      {/* Background Ambience */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-[20%] -left-[10%] w-[50%] h-[50%] bg-blue-600/20 rounded-full blur-[120px]" />
-        <div className="absolute top-[60%] -right-[10%] w-[40%] h-[60%] bg-indigo-600/20 rounded-full blur-[150px]" />
-        <div className="absolute top-[20%] left-[40%] w-[30%] h-[30%] bg-purple-600/15 rounded-full blur-[100px]" />
-      </div>
+    <div className="flex min-h-screen flex-col bg-paper text-ink">
+      <header className="border-b border-rule">
+        <div className="mx-auto flex h-14 max-w-[1280px] items-center px-4 sm:px-6">
+          <Logo />
+          <div className="flex-1" />
+          <nav aria-label="Main" className="mr-4 hidden gap-6 text-sm font-medium text-muted sm:flex">
+            <Link to="/flows/mvc" className="hover:text-ink">Flows</Link>
+            <Link to="/questions/all" className="hover:text-ink">Questions</Link>
+            <Link to="/practice" className="hover:text-ink">Practice</Link>
+          </nav>
+          <ThemeToggle />
+        </div>
+      </header>
 
-      {/* Floating Elements */}
-      <motion.div
-        animate={{ y: [0, -20, 0], opacity: [0.5, 0.8, 0.5] }}
-        transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute top-1/4 left-1/4 text-indigo-400/30"
-      >
-        <Code2 size={64} />
-      </motion.div>
-      <motion.div
-        animate={{ y: [0, 20, 0], opacity: [0.3, 0.6, 0.3] }}
-        transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute bottom-1/4 right-1/4 text-purple-400/30"
-      >
-        <Database size={80} />
-      </motion.div>
-      <motion.div
-        animate={{ y: [0, -15, 0], opacity: [0.4, 0.7, 0.4] }}
-        transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute top-1/3 right-1/3 text-blue-400/30"
-      >
-        <Terminal size={48} />
-      </motion.div>
+      <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 sm:px-6">
+        <div className="grid items-center gap-10 py-12 md:grid-cols-2 md:gap-16 md:py-20">
+          <div>
+            <h1 className="text-[38px] font-semibold leading-[1.08] tracking-[-0.025em] sm:text-5xl lg:text-[56px]">
+              Prepare for your next developer interview
+            </h1>
+            <p className="mt-5 max-w-[52ch] text-lg leading-relaxed text-muted">
+              Questions with worked answers, coding exercises, and step-by-step notes on how backend systems fit together. Covers
+              JavaScript, React, Node.js, Java, Python and more.
+            </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <Link
+                to="/questions/all"
+                className="inline-flex h-12 items-center justify-center rounded-md bg-ink px-6 font-medium text-paper transition-opacity hover:opacity-85"
+              >
+                Browse questions
+              </Link>
+              <Link
+                to="/flows/mvc"
+                className="inline-flex h-12 items-center justify-center rounded-md border border-rule px-6 font-medium transition-colors hover:border-ink"
+              >
+                Read the flows
+              </Link>
+            </div>
+          </div>
+          <SampleQuestion />
+        </div>
 
-      {/* Main Content */}
-      <div className="relative z-10 flex flex-col items-center justify-center text-center px-6 max-w-4xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: 'easeOut' }}
-          className="mb-6 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 text-sm font-medium tracking-wide"
-        >
-          <Sparkles size={16} />
-          <span>The Premium Developer Experience</span>
-        </motion.div>
+        <section aria-labelledby="questions-heading" className="border-t border-ink py-10 md:grid md:grid-cols-4 md:gap-10 md:py-14">
+          <div className="mb-6">
+            <h2 id="questions-heading" className="text-2xl font-semibold tracking-tight">Interview questions</h2>
+            <p className="mt-2 text-muted">
+              {content ? `${content.questions.length} questions` : 'Questions'} by subject, each with an explanation and code.
+            </p>
+          </div>
+          <div className="grid gap-x-10 sm:grid-cols-2 md:col-span-3 lg:grid-cols-3">
+            {STACK_KEYS.map((stack) => (
+              <Link key={stack} to={`/questions/${stack}`} className={rowClass}>
+                {STACK_CONFIG[stack].label}
+                <span className="text-sm font-normal tabular-nums text-muted">{questionCounts.get(stack)}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
 
-        <motion.h1
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.2, ease: 'easeOut' }}
-          className="text-5xl md:text-7xl lg:text-8xl font-black tracking-tight mb-8"
-        >
-          <span className="bg-gradient-to-br from-white via-slate-200 to-slate-500 bg-clip-text text-transparent">
-            Interview Master
-          </span>
-        </motion.h1>
+        <section aria-labelledby="flows-heading" className="border-t border-ink py-10 md:grid md:grid-cols-4 md:gap-10 md:py-14">
+          <div className="mb-6">
+            <h2 id="flows-heading" className="text-2xl font-semibold tracking-tight">Flows</h2>
+            <p className="mt-2 text-muted">Longer notes that follow one topic from start to finish, with diagrams and quizzes.</p>
+          </div>
+          <div className="grid gap-x-10 sm:grid-cols-2 md:col-span-3 lg:grid-cols-3">
+            {FLOW_TOPICS.map((topic) => (
+              <Link key={topic.id} to={`/flows/${topic.id}`} className={rowClass}>
+                {topic.label}
+                <ArrowRight className="h-4 w-4 text-muted transition-transform group-hover:translate-x-0.5" />
+              </Link>
+            ))}
+          </div>
+        </section>
 
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.4, ease: 'easeOut' }}
-          className="text-lg md:text-xl text-slate-400 max-w-2xl mx-auto mb-12 leading-relaxed"
-        >
-          Master your next technical interview. Explore deep-dive architectural workflows, 
-          hands-on coding questions, and premium system design paradigms across modern stacks.
-        </motion.p>
-
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.6, ease: 'easeOut' }}
-          className="flex flex-col sm:flex-row gap-4"
-        >
-          <Link
-            to="/flows/mvc"
-            className="group relative inline-flex items-center justify-center gap-3 px-8 py-4 bg-white text-slate-950 font-semibold rounded-full overflow-hidden transition-transform hover:scale-105 active:scale-95"
-          >
-            <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-black/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-in-out" />
-            <span className="relative z-10 text-lg">Learning Flow</span>
-            <ArrowRight size={20} className="relative z-10 group-hover:translate-x-1 transition-transform" />
-          </Link>
-          
-          <Link
-            to="/questions/all"
-            className="group relative inline-flex items-center justify-center gap-3 px-8 py-4 bg-slate-900 border border-slate-800 hover:border-slate-700 text-white font-semibold rounded-full overflow-hidden transition-all hover:bg-slate-800 active:scale-95 shadow-lg shadow-black/20"
-          >
-            <span className="relative z-10 text-lg">Interview Questions</span>
-            <Code2 size={20} className="relative z-10" />
-          </Link>
-        </motion.div>
-      </div>
-
-      {/* Decorative Bottom Line */}
-      <motion.div 
-        initial={{ scaleX: 0 }}
-        animate={{ scaleX: 1 }}
-        transition={{ duration: 1.5, delay: 0.8, ease: "circOut" }}
-        className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-blue-600 via-indigo-500 to-purple-600 origin-left"
-      />
+        <section aria-labelledby="practice-heading" className="border-t border-ink py-10 md:grid md:grid-cols-4 md:gap-10 md:py-14">
+          <h2 id="practice-heading" className="text-2xl font-semibold tracking-tight">Practice</h2>
+          <div className="mt-2 md:col-span-3 md:mt-0">
+            <p className="max-w-[60ch] text-lg leading-relaxed">
+              Coding exercises that start at console basics and build up. Try each one yourself, then check it against the solution.
+            </p>
+            <Link
+              to="/practice"
+              className="mt-4 inline-flex min-h-11 items-center gap-2 font-medium text-accent underline underline-offset-4 hover:no-underline"
+            >
+              Start practising <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </section>
+      </main>
+      <SiteFooter />
     </div>
   );
 };

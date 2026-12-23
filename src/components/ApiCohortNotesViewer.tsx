@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { MobileContentsToggle } from './MobileContentsToggle';
 
 export const ApiCohortNotesViewer: React.FC = () => {
   const [activeSectionId, setActiveSectionId] = useState<string>('s01');
@@ -78,23 +79,11 @@ export const ApiCohortNotesViewer: React.FC = () => {
 
   return (
     <div className="ref-theme ref-layout-container">
-      {/* ── MOBILE SIDEBAR TOGGLE ── */}
-      <div className="md:hidden sticky top-0 z-30 p-3 bg-[var(--ink)] flex justify-between items-center shadow-sm">
-        <div className="flex items-center gap-2" style={{ color: 'var(--accent)' }}>
-          <span className="font-bold uppercase tracking-widest" style={{ fontFamily: 'var(--font-ibm)', fontSize: '10px' }}>Curriculum</span>
-        </div>
-        <button
-          onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-          className="px-3 py-1.5 border rounded text-xs font-semibold"
-          style={{ borderColor: 'rgba(255,255,255,0.2)', color: 'rgba(255,255,255,0.7)', backgroundColor: 'transparent' }}
-        >
-          {isSidebarOpen ? 'Hide' : 'Show'}
-        </button>
-      </div>
+      <MobileContentsToggle isOpen={isSidebarOpen} onToggle={() => setIsSidebarOpen(!isSidebarOpen)} />
 
       <nav className={`ref-sidebar ${isSidebarOpen ? 'block' : 'hidden'} md:block`}>
         <div className="ref-nav-brand">
-          <div className="logo">REST<span className="accent-dot">.</span>101</div>
+          <div className="logo">REST 101</div>
         </div>
 
         <div className="ref-nav-group-label">Foundations</div>
@@ -111,8 +100,7 @@ export const ApiCohortNotesViewer: React.FC = () => {
       </nav>
 
       <main className="ref-main-content">
-        <header className="ref-hero animate-fade-up">
-          <div className="ref-hero-eyebrow">Cohort · Backend · Session notes</div>
+        <header className="ref-hero">
           <h1>Speaking a <em>common language</em></h1>
           <p className="ref-hero-desc">Your database is full of valuable data, but a frontend app cannot reach inside it directly. We need a predictable, universal way for frontends to ask for data and for servers to provide it. Welcome to REST APIs.</p>
           <div className="ref-hero-tags">
@@ -125,7 +113,7 @@ export const ApiCohortNotesViewer: React.FC = () => {
         </header>
 
         {/* ══ 01 ══ */}
-        <section className="ref-section-block animate-fade-up" id="s01">
+        <section className="ref-section-block" id="s01">
           <div className="ref-section-header">
             <div className="ref-section-num-big">01</div>
             <div className="ref-section-header-text">
@@ -151,14 +139,14 @@ export const ApiCohortNotesViewer: React.FC = () => {
             </div>
             {quizResults['quiz-01'] && (
               <div className={`ref-quiz-feedback ${quizResults['quiz-01'].isCorrect ? 'correct' : 'incorrect'}`}>
-                {quizResults['quiz-01'].isCorrect ? '✓ Correct!' : '✗ Not quite — try reviewing that section.'}
+                {quizResults['quiz-01'].isCorrect ? 'Correct!' : 'Not quite — try reviewing that section.'}
               </div>
             )}
           </div>
         </section>
 
         {/* ══ 02 ══ */}
-        <section className="ref-section-block animate-fade-up" id="s02">
+        <section className="ref-section-block" id="s02">
           <div className="ref-section-header">
             <div className="ref-section-num-big">02</div>
             <div className="ref-section-header-text">
@@ -205,13 +193,12 @@ export const ApiCohortNotesViewer: React.FC = () => {
           </table>
 
           <div className="ref-warning-box">
-            <div className="ref-warning-box-icon">⚠️</div>
             <p className="ref-warning-box-text">A URL like <code>POST /users/5/delete</code> violates REST principles because it puts an action ("delete") inside the URL path. Use the HTTP <code>DELETE</code> method instead on <code>/users/5</code>.</p>
           </div>
         </section>
 
         {/* ══ 03 ══ */}
-        <section className="ref-section-block animate-fade-up" id="s03">
+        <section className="ref-section-block" id="s03">
           <div className="ref-section-header">
             <div className="ref-section-num-big">03</div>
             <div className="ref-section-header-text">
@@ -269,14 +256,14 @@ export const ApiCohortNotesViewer: React.FC = () => {
             </div>
             {quizResults['quiz-03'] && (
               <div className={`ref-quiz-feedback ${quizResults['quiz-03'].isCorrect ? 'correct' : 'incorrect'}`}>
-                {quizResults['quiz-03'].isCorrect ? '✓ Correct! PATCH is for partial updates. PUT would replace the entire user object.' : '✗ Not quite. PUT replaces the whole object.'}
+                {quizResults['quiz-03'].isCorrect ? 'Correct! PATCH is for partial updates. PUT would replace the entire user object.' : 'Not quite. PUT replaces the whole object.'}
               </div>
             )}
           </div>
         </section>
 
         {/* ══ 04 ══ */}
-        <section className="ref-section-block animate-fade-up" id="s04">
+        <section className="ref-section-block" id="s04">
           <div className="ref-section-header">
             <div className="ref-section-num-big">04</div>
             <div className="ref-section-header-text">
@@ -299,30 +286,29 @@ export const ApiCohortNotesViewer: React.FC = () => {
               </tr>
               <tr>
                 <td><span className="ref-flag-name">3xx</span></td>
-                <td><span className="ref-flag-val" style={{ color: '#5BA4CF' }}>Redirection</span></td>
+                <td><span className="ref-flag-val" style={{ color: 'var(--muted)' }}>Redirection</span></td>
                 <td><strong>301 Moved Permanently</strong>, <strong>304 Not Modified</strong> (Cached)</td>
               </tr>
               <tr>
                 <td><span className="ref-flag-name">4xx</span></td>
-                <td><span className="ref-flag-val" style={{ color: '#F4A261' }}>Client Error</span> (You messed up)</td>
+                <td><span className="ref-flag-val" style={{ color: 'var(--accent)' }}>Client Error</span> (You messed up)</td>
                 <td><strong>400 Bad Request</strong> (validation failed), <strong>401 Unauthorized</strong> (not logged in), <strong>403 Forbidden</strong>, <strong>404 Not Found</strong></td>
               </tr>
               <tr>
                 <td><span className="ref-flag-name">5xx</span></td>
-                <td><span className="ref-flag-val" style={{ color: 'var(--accent)' }}>Server Error</span> (We messed up)</td>
+                <td><span className="ref-flag-val" style={{ color: 'var(--bad)' }}>Server Error</span> (We messed up)</td>
                 <td><strong>500 Internal Server Error</strong> (code crashed), <strong>502 Bad Gateway</strong></td>
               </tr>
             </tbody>
           </table>
 
           <div className="ref-note-box">
-            <div className="ref-note-box-icon">💡</div>
             <p className="ref-note-box-text">Never send an error message with a <code>200 OK</code> status! Browsers, proxies, and frontend libraries like React Query rely heavily on these status codes to know if a request succeeded.</p>
           </div>
         </section>
 
         {/* ══ 05 ══ */}
-        <section className="ref-section-block animate-fade-up" id="s05">
+        <section className="ref-section-block" id="s05">
           <div className="ref-section-header">
             <div className="ref-section-num-big">05</div>
             <div className="ref-section-header-text">
@@ -349,7 +335,7 @@ export const ApiCohortNotesViewer: React.FC = () => {
         </section>
 
         {/* ══ 06 ══ */}
-        <section className="ref-section-block animate-fade-up" id="s06">
+        <section className="ref-section-block" id="s06">
           <div className="ref-section-header">
             <div className="ref-section-num-big">06</div>
             <div className="ref-section-header-text">
@@ -361,22 +347,22 @@ export const ApiCohortNotesViewer: React.FC = () => {
           <p>Here is how you define a RESTful resource in different backend frameworks.</p>
 
           <div className="mt-6">
-            <div className="flex gap-2 mb-2">
+            <div className="flex flex-wrap gap-2 mb-2">
               <button
                 onClick={() => setActiveLangTab('express')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-all ${activeLangTab === 'express' ? 'bg-[var(--accent)] text-white shadow-sm' : 'bg-slate-800/50 text-slate-400 hover:text-slate-200 hover:bg-slate-800'}`}
+                className={`ref-badge ${activeLangTab === 'express' ? 'ref-badge-accent' : ''}`}
               >Express.js</button>
               <button
                 onClick={() => setActiveLangTab('fastapi')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-all ${activeLangTab === 'fastapi' ? 'bg-[var(--accent)] text-white shadow-sm' : 'bg-slate-800/50 text-slate-400 hover:text-slate-200 hover:bg-slate-800'}`}
+                className={`ref-badge ${activeLangTab === 'fastapi' ? 'ref-badge-accent' : ''}`}
               >FastAPI</button>
               <button
                 onClick={() => setActiveLangTab('django')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-all ${activeLangTab === 'django' ? 'bg-[var(--accent)] text-white shadow-sm' : 'bg-slate-800/50 text-slate-400 hover:text-slate-200 hover:bg-slate-800'}`}
+                className={`ref-badge ${activeLangTab === 'django' ? 'ref-badge-accent' : ''}`}
               >Django</button>
               <button
                 onClick={() => setActiveLangTab('springboot')}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-all ${activeLangTab === 'springboot' ? 'bg-[var(--accent)] text-white shadow-sm' : 'bg-slate-800/50 text-slate-400 hover:text-slate-200 hover:bg-slate-800'}`}
+                className={`ref-badge ${activeLangTab === 'springboot' ? 'ref-badge-accent' : ''}`}
               >Spring Boot</button>
             </div>
 

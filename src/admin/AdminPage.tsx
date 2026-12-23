@@ -15,7 +15,7 @@ const TABS: Record<ContentType, { label: string; item: string }> = {
 };
 
 const primaryButton =
-  'inline-flex items-center justify-center gap-2 rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-slate-950 transition-colors hover:bg-sky-400 disabled:opacity-50';
+  'inline-flex items-center justify-center gap-2 rounded-md bg-ink px-4 py-2 text-sm font-medium text-paper transition-opacity hover:opacity-85 disabled:opacity-50';
 
 interface Item {
   id: string;
@@ -75,11 +75,11 @@ function SignIn({ message, onSignedIn }: { message: string; onSignedIn: () => vo
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-950 px-4 font-sans text-slate-100">
-      <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-xl border border-slate-800 bg-slate-900 p-6">
+    <main className="flex min-h-screen items-center justify-center bg-paper px-4 font-sans text-ink">
+      <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-md border border-rule bg-surface p-6">
         <h1 className="text-lg font-bold">Interview Master admin</h1>
         <div>
-          <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-slate-300">
+          <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-ink">
             Password
           </label>
           <input
@@ -94,7 +94,7 @@ function SignIn({ message, onSignedIn }: { message: string; onSignedIn: () => vo
           />
         </div>
         {error && (
-          <p role="alert" className="text-sm text-rose-400">
+          <p role="alert" className="text-sm text-bad">
             {error}
           </p>
         )}
@@ -150,16 +150,16 @@ function Editor({ type, item, initial, onSave, onDelete, onClose }: EditorProps)
         run(() => onSave(value));
       }}
     >
-      <button type="button" onClick={close} className="mb-3 inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-slate-100">
+      <button type="button" onClick={close} className="mb-3 inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">
         <ArrowLeft className="h-4 w-4" /> Back to list
       </button>
       <h2 className="mb-5 text-xl font-bold">{item ? item.title : `New ${TABS[type].item}`}</h2>
 
       <SchemaField field={SCHEMAS[type]} value={value} onChange={setValue} hideLabel />
 
-      <div className="sticky bottom-0 -mx-4 mt-8 border-t border-slate-800 bg-slate-950/95 px-4 py-3 backdrop-blur">
+      <div className="sticky bottom-0 -mx-4 mt-8 border-t border-rule bg-paper px-4 py-3">
         {error && (
-          <p role="alert" className="mb-2 text-sm text-rose-400">
+          <p role="alert" className="mb-2 text-sm text-bad">
             {error}
           </p>
         )}
@@ -167,14 +167,14 @@ function Editor({ type, item, initial, onSave, onDelete, onClose }: EditorProps)
           <button type="submit" disabled={busy || !changed} className={primaryButton}>
             {busy && <Loader2 className="h-4 w-4 animate-spin" />} Save
           </button>
-          <button type="button" onClick={close} className="px-2 py-2 text-sm text-slate-300 hover:text-white">
+          <button type="button" onClick={close} className="px-2 py-2 text-sm text-ink hover:text-ink">
             Cancel
           </button>
           {onDelete && (
             <button
               type="button"
               disabled={busy}
-              className="ml-auto inline-flex items-center gap-1.5 px-2 py-2 text-sm text-rose-400 hover:text-rose-300"
+              className="ml-auto inline-flex items-center gap-1.5 px-2 py-2 text-sm text-bad hover:text-bad"
               onClick={() => window.confirm(`Delete "${item?.title}"? This can't be undone.`) && run(onDelete)}
             >
               <Trash2 className="h-4 w-4" /> Delete
@@ -223,7 +223,7 @@ function ItemList({ type, items, busy, onOpen, onReorder }: ItemListProps) {
     <div className="space-y-5">
       {items.length > 5 && (
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
           <input
             type="search"
             aria-label="Search this section"
@@ -235,7 +235,7 @@ function ItemList({ type, items, busy, onOpen, onReorder }: ItemListProps) {
         </div>
       )}
 
-      {!items.length && <p className="py-10 text-center text-sm text-slate-400">Nothing in this section yet.</p>}
+      {!items.length && <p className="py-10 text-center text-sm text-muted">Nothing in this section yet.</p>}
 
       {groups.map((group, g) => {
         const visible = group.filter((item) => `${item.title} ${item.group}`.toLowerCase().includes(query));
@@ -245,16 +245,16 @@ function ItemList({ type, items, busy, onOpen, onReorder }: ItemListProps) {
           <section key={name}>
             {name && (
               <div className="mb-1.5 flex items-center">
-                <h2 className="min-w-0 flex-1 text-sm font-semibold text-slate-300">{name}</h2>
+                <h2 className="min-w-0 flex-1 text-sm font-semibold text-ink">{name}</h2>
                 {arrows(name, g, groups.length, (to) => reorder(move(groups, g, to)))}
               </div>
             )}
-            <ul className="divide-y divide-slate-800 rounded-xl border border-slate-800 bg-slate-900/60">
+            <ul className="divide-y divide-rule rounded-md border border-rule bg-surface">
               {visible.map((item, i) => (
                 <li key={item.id} className="flex items-center pr-1">
-                  <button type="button" onClick={() => onOpen(item.id)} className="min-w-0 flex-1 px-4 py-3 text-left hover:text-sky-300">
+                  <button type="button" onClick={() => onOpen(item.id)} className="min-w-0 flex-1 px-4 py-3 text-left hover:text-accent">
                     <span className="block text-sm">{item.title}</span>
-                    <span className="block text-xs text-slate-500">{item.note}</span>
+                    <span className="block text-xs text-muted">{item.note}</span>
                   </button>
                   {arrows(item.title, i, group.length, (to) => reorder(groups.map((other) => (other === group ? move(group, i, to) : other))))}
                 </li>
@@ -309,7 +309,7 @@ export default function AdminPage() {
 
   if (!content) {
     return (
-      <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-slate-950 px-4 font-sans text-slate-300">
+      <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-paper px-4 font-sans text-ink">
         {error ? (
           <>
             <p role="alert">{error}</p>
@@ -318,7 +318,7 @@ export default function AdminPage() {
             </button>
           </>
         ) : (
-          <Loader2 className="h-8 w-8 animate-spin text-sky-500" aria-label="Loading" />
+          <Loader2 className="h-8 w-8 animate-spin text-accent" aria-label="Loading" />
         )}
       </main>
     );
@@ -347,17 +347,17 @@ export default function AdminPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 font-sans text-slate-100">
-      <header className="border-b border-slate-800 bg-slate-900">
+    <div className="min-h-screen bg-paper font-sans text-ink">
+      <header className="border-b border-rule bg-surface">
         <div className="mx-auto max-w-4xl px-4 pt-3">
           <div className="flex items-center gap-4">
             <h1 className="flex-1 font-bold">Interview Master admin</h1>
-            <Link to="/" className="text-sm text-slate-400 hover:text-slate-100">
+            <Link to="/" className="text-sm text-muted hover:text-ink">
               View site
             </Link>
             <button
               type="button"
-              className="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-slate-100"
+              className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink"
               onClick={async () => {
                 await adminApi.signOut();
                 setContent(null);
@@ -375,7 +375,7 @@ export default function AdminPage() {
                 aria-current={tab === type ? 'page' : undefined}
                 onClick={() => go({ type: tab })}
                 className={`whitespace-nowrap border-b-2 pb-2.5 text-sm font-medium ${
-                  tab === type ? 'border-sky-400 text-sky-300' : 'border-transparent text-slate-400 hover:text-slate-200'
+                  tab === type ? 'border-accent text-ink' : 'border-transparent text-muted hover:text-ink'
                 }`}
               >
                 {TABS[tab].label}
@@ -411,7 +411,7 @@ export default function AdminPage() {
         ) : (
           <>
             {type === 'flows' ? (
-              <p className="mb-5 text-sm text-slate-400">
+              <p className="mb-5 text-sm text-muted">
                 DevOps is the only topic here that the site's menu links to. The others open at the address shown. Layered MVC,
                 REST API, Auth, CRUD, Middleware, TypeScript, React, OS &amp; Memory and Networking are hand-built pages that can
                 only be changed in the code.
@@ -419,7 +419,7 @@ export default function AdminPage() {
             ) : (
               <div className="mb-5 flex flex-wrap items-end gap-3">
                 <div className="min-w-48 flex-1">
-                  <label htmlFor="section" className="mb-1.5 block text-sm font-medium text-slate-300">
+                  <label htmlFor="section" className="mb-1.5 block text-sm font-medium text-ink">
                     Section
                   </label>
                   <select id="section" className={inputClass} value={stack} onChange={(e) => go({ section: e.target.value })}>
@@ -433,7 +433,7 @@ export default function AdminPage() {
                 <Link
                   to={viewLink(type, stack)}
                   target="_blank"
-                  className="inline-flex items-center gap-1.5 px-1 py-2 text-sm text-slate-400 hover:text-slate-100"
+                  className="inline-flex items-center gap-1.5 px-1 py-2 text-sm text-muted hover:text-ink"
                 >
                   <ExternalLink className="h-4 w-4" /> View
                 </Link>
@@ -444,12 +444,12 @@ export default function AdminPage() {
             )}
 
             {notice && (
-              <p role="status" className="mb-5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-300">
+              <p role="status" className="mb-5 rounded-md border border-ok bg-surface px-3 py-2 text-sm text-ok">
                 {notice}
               </p>
             )}
             {error && (
-              <p role="alert" className="mb-5 text-sm text-rose-400">
+              <p role="alert" className="mb-5 text-sm text-bad">
                 {error}
               </p>
             )}

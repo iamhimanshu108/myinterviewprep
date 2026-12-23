@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { MobileContentsToggle } from './MobileContentsToggle';
 
 // For the JWT decoder
 function b64urlDecode(str: string) {
@@ -220,23 +221,11 @@ export const AuthCohortNotesViewer: React.FC = () => {
 
   return (
     <div className="ref-theme ref-layout-container">
-      {/* ── MOBILE SIDEBAR TOGGLE ── */}
-      <div className="md:hidden sticky top-0 z-30 p-3 bg-[var(--sidebar-bg)] flex justify-between items-center shadow-sm">
-        <div className="flex items-center gap-2" style={{ color: 'var(--accent)' }}>
-          <span className="font-bold uppercase tracking-widest" style={{fontFamily: 'var(--font-ibm)', fontSize: '10px'}}>Curriculum</span>
-        </div>
-        <button 
-          onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-          className="px-3 py-1.5 border rounded text-xs font-semibold"
-          style={{ borderColor: 'rgba(255,255,255,0.2)', color: 'rgba(255,255,255,0.7)', backgroundColor: 'transparent' }}
-        >
-          {isSidebarOpen ? 'Hide' : 'Show'}
-        </button>
-      </div>
+      <MobileContentsToggle isOpen={isSidebarOpen} onToggle={() => setIsSidebarOpen(!isSidebarOpen)} />
 
       <nav className={`ref-sidebar ${isSidebarOpen ? 'block' : 'hidden'} md:block`}>
         <div className="ref-nav-brand">
-          <div className="logo">Auth<span className="accent-dot">.</span>101</div>
+          <div className="logo">Auth 101</div>
         </div>
 
         <div className="ref-nav-group-label">Foundations</div>
@@ -267,8 +256,7 @@ export const AuthCohortNotesViewer: React.FC = () => {
       </nav>
 
       <main className="ref-main-content">
-        <header className="ref-hero animate-fade-up">
-          <div className="ref-hero-eyebrow">Cohort · Backend · Session notes</div>
+        <header className="ref-hero">
           <h1>Who sent <em>this request?</em></h1>
           <p className="ref-hero-desc">Your server already accepts requests and talks to a database. But every request that arrives looks the same — the server has no idea which human is on the other end. Today we fix that, and then decide what each identified user is allowed to do.</p>
           <div className="ref-hero-tags">
@@ -282,7 +270,7 @@ export const AuthCohortNotesViewer: React.FC = () => {
         </header>
 
         {/* ══ 01 ══ */}
-        <section className="ref-section-block animate-fade-up" id="s01">
+        <section className="ref-section-block" id="s01">
           <div className="ref-section-header">
             <div className="ref-section-num-big">01</div>
             <div className="ref-section-header-text">
@@ -363,7 +351,6 @@ export const AuthCohortNotesViewer: React.FC = () => {
           <p>Money has to leave someone's account. Without identity this endpoint is either useless or catastrophic. The same question shows up everywhere: whose cart is this, whose posts do I return, whose profile is being edited.</p>
 
           <div className="ref-warning-box">
-            <div className="ref-warning-box-icon">⚠️</div>
             <p className="ref-warning-box-text">The obvious fix — <strong>send <code>userId</code> in the body</strong> — is the classic beginner trap. The body is written by the client. Anyone can open Postman and put <em>your</em> id in it and empty your account. <strong>Never trust data the client can edit.</strong> Identity must be something the client cannot fake.</p>
           </div>
 
@@ -380,14 +367,14 @@ export const AuthCohortNotesViewer: React.FC = () => {
             </div>
             {quizResults['quiz-01'] && (
               <div className={`ref-quiz-feedback ${quizResults['quiz-01'].isCorrect ? 'correct' : 'incorrect'}`}>
-                {quizResults['quiz-01'].isCorrect ? '✓ Correct!' : '✗ Not quite — try reviewing that section.'}
+                {quizResults['quiz-01'].isCorrect ? 'Correct!' : 'Not quite — try reviewing that section.'}
               </div>
             )}
           </div>
         </section>
 
         {/* ══ 02 ══ */}
-        <section className="ref-section-block animate-fade-up" id="s02">
+        <section className="ref-section-block" id="s02">
           <div className="ref-section-header">
             <div className="ref-section-num-big">02</div>
             <div className="ref-section-header-text">
@@ -439,7 +426,6 @@ export const AuthCohortNotesViewer: React.FC = () => {
           <p>A real example from a college: the guard at the gate checks your ID card and confirms you are a student — that is authentication. Inside, that same card does not open the staff room, because the card says <em>student</em>, not <em>teacher</em> — that is authorization.</p>
 
           <div className="ref-note-box">
-            <div className="ref-note-box-icon">💡</div>
             <p className="ref-note-box-text"><strong>401 vs 403</strong> is a favourite interview question. 401 means no valid identity was presented. 403 means the identity is fine, the permission is not.</p>
           </div>
 
@@ -451,14 +437,14 @@ export const AuthCohortNotesViewer: React.FC = () => {
             </div>
             {quizResults['quiz-02'] && (
               <div className={`ref-quiz-feedback ${quizResults['quiz-02'].isCorrect ? 'correct' : 'incorrect'}`}>
-                {quizResults['quiz-02'].isCorrect ? '✓ Correct!' : '✗ Not quite — try reviewing that section.'}
+                {quizResults['quiz-02'].isCorrect ? 'Correct!' : 'Not quite — try reviewing that section.'}
               </div>
             )}
           </div>
         </section>
 
         {/* ══ 03 ══ */}
-        <section className="ref-section-block animate-fade-up" id="s03">
+        <section className="ref-section-block" id="s03">
           <div className="ref-section-header">
             <div className="ref-section-num-big">03</div>
             <div className="ref-section-header-text">
@@ -522,7 +508,6 @@ export const AuthCohortNotesViewer: React.FC = () => {
           </div>
 
           <div className="ref-warning-box">
-            <div className="ref-warning-box-icon">⚠️</div>
             <p className="ref-warning-box-text">The validation you wrote in React is <strong>UX, not security</strong>. Postman, curl and a script never open your form. If the only check lives in the browser, there is effectively no check. <strong>Validate on the server, always.</strong></p>
           </div>
 
@@ -534,14 +519,14 @@ export const AuthCohortNotesViewer: React.FC = () => {
             </div>
             {quizResults['quiz-03'] && (
               <div className={`ref-quiz-feedback ${quizResults['quiz-03'].isCorrect ? 'correct' : 'incorrect'}`}>
-                {quizResults['quiz-03'].isCorrect ? '✓ Correct!' : '✗ Not quite — try reviewing that section.'}
+                {quizResults['quiz-03'].isCorrect ? 'Correct!' : 'Not quite — try reviewing that section.'}
               </div>
             )}
           </div>
         </section>
 
         {/* ══ 04 ══ */}
-        <section className="ref-section-block animate-fade-up" id="s04">
+        <section className="ref-section-block" id="s04">
           <div className="ref-section-header">
             <div className="ref-section-num-big">04</div>
             <div className="ref-section-header-text">
@@ -580,7 +565,6 @@ export const AuthCohortNotesViewer: React.FC = () => {
           </div>
 
           <div className="ref-note-box">
-            <div className="ref-note-box-icon">💡</div>
             <p className="ref-note-box-text">Push the analogy one more step and you get authorization for free: a <strong>student card</strong> opens the library, a <strong>teacher card</strong> opens the staff room. Same card system, different role printed on it.</p>
           </div>
 
@@ -592,14 +576,14 @@ export const AuthCohortNotesViewer: React.FC = () => {
             </div>
             {quizResults['quiz-04'] && (
               <div className={`ref-quiz-feedback ${quizResults['quiz-04'].isCorrect ? 'correct' : 'incorrect'}`}>
-                {quizResults['quiz-04'].isCorrect ? '✓ Correct!' : '✗ Not quite — try reviewing that section.'}
+                {quizResults['quiz-04'].isCorrect ? 'Correct!' : 'Not quite — try reviewing that section.'}
               </div>
             )}
           </div>
         </section>
 
         {/* ══ 05 ══ */}
-        <section className="ref-section-block animate-fade-up" id="s05">
+        <section className="ref-section-block" id="s05">
           <div className="ref-section-header">
             <div className="ref-section-num-big">05</div>
             <div className="ref-section-header-text">
@@ -670,7 +654,6 @@ export const AuthCohortNotesViewer: React.FC = () => {
           </div>
 
           <div className="ref-warning-box">
-            <div className="ref-warning-box-icon">⚠️</div>
             <p className="ref-warning-box-text">Base64URL is <strong>encoding, not encryption</strong>. A JWT is readable by anyone who has it — the user, a browser extension, anyone reading a log file. <strong>Never put a password, OTP, card number or Aadhaar inside a token.</strong></p>
           </div>
 
@@ -684,9 +667,9 @@ export const AuthCohortNotesViewer: React.FC = () => {
             &nbsp;&nbsp;&nbsp;&nbsp;↓<br/>
             <span className="highlight">Server recomputes signature using its secret</span><br/>
             &nbsp;&nbsp;&nbsp;&nbsp;↓<br/>
-            <span className="red" style={{color: 'var(--accent)'}}>Computed signature ≠ signature on the token</span><br/>
+            <span className="red" style={{color: 'var(--bad)'}}>Computed signature ≠ signature on the token</span><br/>
             &nbsp;&nbsp;&nbsp;&nbsp;↓<br/>
-            <span className="green" style={{color: 'var(--accent2)'}}>jwt.verify() throws → 401 Unauthorized ✅</span>
+            <span className="green" style={{color: 'var(--accent2)'}}>jwt.verify() throws → 401 Unauthorized</span>
           </div>
 
           <div className="ref-concept-box">
@@ -702,7 +685,7 @@ export const AuthCohortNotesViewer: React.FC = () => {
             </div>
             {quizResults['quiz-05'] && (
               <div className={`ref-quiz-feedback ${quizResults['quiz-05'].isCorrect ? 'correct' : 'incorrect'}`}>
-                {quizResults['quiz-05'].isCorrect ? '✓ Correct!' : '✗ Not quite — try reviewing that section.'}
+                {quizResults['quiz-05'].isCorrect ? 'Correct!' : 'Not quite — try reviewing that section.'}
               </div>
             )}
           </div>
@@ -715,14 +698,14 @@ export const AuthCohortNotesViewer: React.FC = () => {
             </div>
             {quizResults['quiz-05b'] && (
               <div className={`ref-quiz-feedback ${quizResults['quiz-05b'].isCorrect ? 'correct' : 'incorrect'}`}>
-                {quizResults['quiz-05b'].isCorrect ? '✓ Correct!' : '✗ Not quite — try reviewing that section.'}
+                {quizResults['quiz-05b'].isCorrect ? 'Correct!' : 'Not quite — try reviewing that section.'}
               </div>
             )}
           </div>
         </section>
 
         {/* ══ 06 ══ */}
-        <section className="ref-section-block animate-fade-up" id="s06">
+        <section className="ref-section-block" id="s06">
           <div className="ref-section-header">
             <div className="ref-section-num-big">06</div>
             <div className="ref-section-header-text">
@@ -748,22 +731,22 @@ export const AuthCohortNotesViewer: React.FC = () => {
           </table>
 
           <div className="mt-6">
-            <div className="flex gap-2 mb-2">
+            <div className="flex flex-wrap gap-2 mb-2">
               <button 
                 onClick={() => setActiveLangTab('express')} 
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-all ${activeLangTab === 'express' ? 'bg-[var(--accent)] text-white shadow-sm' : 'bg-slate-800/50 text-slate-400 hover:text-slate-200 hover:bg-slate-800'}`}
+                className={`ref-badge ${activeLangTab === 'express' ? 'ref-badge-accent' : ''}`}
               >Express.js</button>
               <button 
                 onClick={() => setActiveLangTab('fastapi')} 
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-all ${activeLangTab === 'fastapi' ? 'bg-[var(--accent)] text-white shadow-sm' : 'bg-slate-800/50 text-slate-400 hover:text-slate-200 hover:bg-slate-800'}`}
+                className={`ref-badge ${activeLangTab === 'fastapi' ? 'ref-badge-accent' : ''}`}
               >FastAPI</button>
               <button 
                 onClick={() => setActiveLangTab('django')} 
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-all ${activeLangTab === 'django' ? 'bg-[var(--accent)] text-white shadow-sm' : 'bg-slate-800/50 text-slate-400 hover:text-slate-200 hover:bg-slate-800'}`}
+                className={`ref-badge ${activeLangTab === 'django' ? 'ref-badge-accent' : ''}`}
               >Django</button>
               <button 
                 onClick={() => setActiveLangTab('springboot')} 
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-all ${activeLangTab === 'springboot' ? 'bg-[var(--accent)] text-white shadow-sm' : 'bg-slate-800/50 text-slate-400 hover:text-slate-200 hover:bg-slate-800'}`}
+                className={`ref-badge ${activeLangTab === 'springboot' ? 'ref-badge-accent' : ''}`}
               >Spring Boot</button>
             </div>
 
@@ -854,7 +837,6 @@ export const AuthCohortNotesViewer: React.FC = () => {
           </div>
 
           <div className="ref-note-box">
-            <div className="ref-note-box-icon">💡</div>
             <p className="ref-note-box-text">A token is a <strong>photocopy taken at login time</strong>, not a live view of the database. If you promote a user to admin today, their old token still says <code>student</code> until it expires — and if you demote an admin, their old token still says <code>admin</code>. That is exactly why tokens should be short-lived.</p>
           </div>
 
@@ -866,14 +848,14 @@ export const AuthCohortNotesViewer: React.FC = () => {
             </div>
             {quizResults['quiz-06'] && (
               <div className={`ref-quiz-feedback ${quizResults['quiz-06'].isCorrect ? 'correct' : 'incorrect'}`}>
-                {quizResults['quiz-06'].isCorrect ? '✓ Correct!' : '✗ Not quite — try reviewing that section.'}
+                {quizResults['quiz-06'].isCorrect ? 'Correct!' : 'Not quite — try reviewing that section.'}
               </div>
             )}
           </div>
         </section>
 
         {/* ══ 07 ══ */}
-        <section className="ref-section-block animate-fade-up" id="s07">
+        <section className="ref-section-block" id="s07">
           <div className="ref-section-header">
             <div className="ref-section-num-big">07</div>
             <div className="ref-section-header-text">
@@ -971,13 +953,12 @@ export const AuthCohortNotesViewer: React.FC = () => {
           </div>
 
           <div className="ref-note-box">
-            <div className="ref-note-box-icon">💡</div>
             <p className="ref-note-box-text">Steps 1 to 5 happen <strong>once</strong>, at login. Steps 6 and 7 happen on <strong>every single request</strong> after that. That difference is the whole reason tokens exist — the password is checked once, the card is shown a thousand times.</p>
           </div>
         </section>
 
         {/* ══ 08 ══ */}
-        <section className="ref-section-block animate-fade-up" id="s08">
+        <section className="ref-section-block" id="s08">
           <div className="ref-section-header">
             <div className="ref-section-num-big">08</div>
             <div className="ref-section-header-text">
@@ -1043,7 +1024,6 @@ export const AuthCohortNotesViewer: React.FC = () => {
           <p>Same input, different output, because each got its own random salt. An attacker cannot spot that two users share a password, and cannot crack a thousand accounts with one precomputed table — every account has to be attacked separately, slowly.</p>
 
           <div className="ref-warning-box">
-            <div className="ref-warning-box-icon">⚠️</div>
             <p className="ref-warning-box-text">Never hash on the client, never log a password, and never send the password or its hash back in a response. And do not invent your own hashing scheme — <strong>reversing your own "secret formula" is the first thing an attacker tries.</strong></p>
           </div>
 
@@ -1055,14 +1035,14 @@ export const AuthCohortNotesViewer: React.FC = () => {
             </div>
             {quizResults['quiz-08'] && (
               <div className={`ref-quiz-feedback ${quizResults['quiz-08'].isCorrect ? 'correct' : 'incorrect'}`}>
-                {quizResults['quiz-08'].isCorrect ? '✓ Correct!' : '✗ Not quite — try reviewing that section.'}
+                {quizResults['quiz-08'].isCorrect ? 'Correct!' : 'Not quite — try reviewing that section.'}
               </div>
             )}
           </div>
         </section>
 
         {/* ══ 09 ══ */}
-        <section className="ref-section-block animate-fade-up" id="s09">
+        <section className="ref-section-block" id="s09">
           <div className="ref-section-header">
             <div className="ref-section-num-big">09</div>
             <div className="ref-section-header-text">
@@ -1114,7 +1094,6 @@ export const AuthCohortNotesViewer: React.FC = () => {
           </table>
 
           <div className="ref-note-box">
-            <div className="ref-note-box-icon">💡</div>
             <p className="ref-note-box-text">Cost <strong>10</strong> is a sensible default — roughly 50–100 ms per hash. Slow enough to make brute force painful, fast enough that your login route still feels instant. Do not push it to 20 "for extra security" unless you enjoy 30-second logins.</p>
           </div>
 
@@ -1126,14 +1105,14 @@ export const AuthCohortNotesViewer: React.FC = () => {
             </div>
             {quizResults['quiz-09'] && (
               <div className={`ref-quiz-feedback ${quizResults['quiz-09'].isCorrect ? 'correct' : 'incorrect'}`}>
-                {quizResults['quiz-09'].isCorrect ? '✓ Correct!' : '✗ Not quite — try reviewing that section.'}
+                {quizResults['quiz-09'].isCorrect ? 'Correct!' : 'Not quite — try reviewing that section.'}
               </div>
             )}
           </div>
         </section>
 
         {/* ══ 10 ══ */}
-        <section className="ref-section-block animate-fade-up" id="s10">
+        <section className="ref-section-block" id="s10">
           <div className="ref-section-header">
             <div className="ref-section-num-big">10</div>
             <div className="ref-section-header-text">
@@ -1171,7 +1150,6 @@ export const AuthCohortNotesViewer: React.FC = () => {
           </div>
 
           <div className="ref-warning-box">
-            <div className="ref-warning-box-icon">⚠️</div>
             <p className="ref-warning-box-text">Your <code>JWT_SECRET</code> is the hologram die. Anyone who has it can mint a token for any user, including an admin. <strong>Keep it in <code>.env</code>, add <code>.env</code> to <code>.gitignore</code>, and never hardcode it or push it to GitHub.</strong></p>
           </div>
 
@@ -1192,13 +1170,12 @@ export const AuthCohortNotesViewer: React.FC = () => {
           </div>
 
           <div className="ref-note-box">
-            <div className="ref-note-box-icon">💡</div>
             <p className="ref-note-box-text"><code>select: false</code> on the password means every normal query leaves it out automatically. You cannot leak a hash you never fetched. On login you ask for it explicitly with <code>.select("+password")</code>.</p>
           </div>
         </section>
 
         {/* ══ 11 ══ */}
-        <section className="ref-section-block animate-fade-up" id="s11">
+        <section className="ref-section-block" id="s11">
           <div className="ref-section-header">
             <div className="ref-section-num-big">11</div>
             <div className="ref-section-header-text">
@@ -1245,13 +1222,12 @@ export const AuthCohortNotesViewer: React.FC = () => {
           </div>
 
           <div className="ref-note-box">
-            <div className="ref-note-box-icon">💡</div>
             <p className="ref-note-box-text">Notice the order: <strong>validate → check duplicate → hash → save → issue token</strong>. Every step is cheap protection for the step after it. And <code>409 Conflict</code> is the honest status for "this email already exists", not <code>400</code>.</p>
           </div>
         </section>
 
         {/* ══ 12 ══ */}
-        <section className="ref-section-block animate-fade-up" id="s12">
+        <section className="ref-section-block" id="s12">
           <div className="ref-section-header">
             <div className="ref-section-num-big">12</div>
             <div className="ref-section-header-text">
@@ -1289,13 +1265,12 @@ export const AuthCohortNotesViewer: React.FC = () => {
           </div>
 
           <div className="ref-warning-box">
-            <div className="ref-warning-box-icon">⚠️</div>
             <p className="ref-warning-box-text">Both failures return the same message: <strong>"invalid email or password"</strong>. If you say "user not found" for one and "wrong password" for the other, you have just built a tool that tells an attacker which emails are registered on your platform.</p>
           </div>
         </section>
 
         {/* ══ 13 ══ */}
-        <section className="ref-section-block animate-fade-up" id="s13">
+        <section className="ref-section-block" id="s13">
           <div className="ref-section-header">
             <div className="ref-section-num-big">13</div>
             <div className="ref-section-header-text">
@@ -1332,7 +1307,6 @@ export const AuthCohortNotesViewer: React.FC = () => {
           </div>
 
           <div className="ref-warning-box">
-            <div className="ref-warning-box-icon">⚠️</div>
             <p className="ref-warning-box-text">Use <code>jwt.verify()</code>, never <code>jwt.decode()</code>. <strong><code>decode()</code> only reads the payload and checks nothing</strong> — no signature, no expiry. Using it to authenticate means any string a user invents becomes a valid login.</p>
           </div>
 
@@ -1374,14 +1348,14 @@ export const AuthCohortNotesViewer: React.FC = () => {
             </div>
             {quizResults['quiz-13'] && (
               <div className={`ref-quiz-feedback ${quizResults['quiz-13'].isCorrect ? 'correct' : 'incorrect'}`}>
-                {quizResults['quiz-13'].isCorrect ? '✓ Correct!' : '✗ Not quite — try reviewing that section.'}
+                {quizResults['quiz-13'].isCorrect ? 'Correct!' : 'Not quite — try reviewing that section.'}
               </div>
             )}
           </div>
         </section>
 
         {/* ══ 14 ══ */}
-        <section className="ref-section-block animate-fade-up" id="s14">
+        <section className="ref-section-block" id="s14">
           <div className="ref-section-header">
             <div className="ref-section-num-big">14</div>
             <div className="ref-section-header-text">
@@ -1418,7 +1392,6 @@ export const AuthCohortNotesViewer: React.FC = () => {
           </div>
 
           <div className="ref-note-box">
-            <div className="ref-note-box-icon">💡</div>
             <p className="ref-note-box-text">Here is the honest limitation of stateless auth: because the server stores nothing, it cannot un-issue a token. If someone steals a valid token, it works until it expires — clearing the cookie only clears <em>that browser</em>. The industry answer is short-lived access tokens plus refresh tokens, which is our next session.</p>
           </div>
 
@@ -1430,14 +1403,14 @@ export const AuthCohortNotesViewer: React.FC = () => {
             </div>
             {quizResults['quiz-14'] && (
               <div className={`ref-quiz-feedback ${quizResults['quiz-14'].isCorrect ? 'correct' : 'incorrect'}`}>
-                {quizResults['quiz-14'].isCorrect ? '✓ Correct!' : '✗ Not quite — try reviewing that section.'}
+                {quizResults['quiz-14'].isCorrect ? 'Correct!' : 'Not quite — try reviewing that section.'}
               </div>
             )}
           </div>
         </section>
 
         {/* ══ 15 ══ */}
-        <section className="ref-section-block animate-fade-up" id="s15">
+        <section className="ref-section-block" id="s15">
           <div className="ref-section-header">
             <div className="ref-section-num-big">15</div>
             <div className="ref-section-header-text">
@@ -1464,7 +1437,7 @@ export const AuthCohortNotesViewer: React.FC = () => {
         </section>
 
         {/* ══ 16 ══ */}
-        <section className="ref-section-block animate-fade-up" id="s16">
+        <section className="ref-section-block" id="s16">
           <div className="ref-section-header">
             <div className="ref-section-num-big">16</div>
             <div className="ref-section-header-text">
@@ -1482,7 +1455,7 @@ export const AuthCohortNotesViewer: React.FC = () => {
             &nbsp;&nbsp;&nbsp;&nbsp;↓<br/>
             <span className="green" style={{color: 'var(--accent2)'}}>Authorize</span> — check the role (are you allowed?)<br/>
             &nbsp;&nbsp;&nbsp;&nbsp;↓<br/>
-            <span className="green" style={{color: 'var(--accent2)'}}>Controller runs with a trusted identity ✅</span>
+            <span className="green" style={{color: 'var(--accent2)'}}>Controller runs with a trusted identity</span>
           </div>
 
           <h3>Build this yourself</h3>

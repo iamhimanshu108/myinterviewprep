@@ -74,8 +74,8 @@ export function highlightToVsCodeLines(code: string, rawLang: string): Highlight
   });
 
   // 2. Object keys before colons (light blue in VS Code)
-  rawHtml = rawHtml.replace(/\b([a-zA-Z_$][a-zA-Z0-9_$]*)\s*(?=<span class="token operator">[:=]<\/span>)/g, (match, key) => {
-    return `<span class="token property">${key}</span>`;
+  rawHtml = rawHtml.replace(/\b([a-zA-Z_$][a-zA-Z0-9_$]*)(\s*)(?=<span class="token operator">[:=]<\/span>)/g, (match, key, space) => {
+    return `<span class="token property">${key}</span>${space}`;
   });
 
   // 3. Balance HTML tags across line boundaries

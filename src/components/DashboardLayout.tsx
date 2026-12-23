@@ -4,7 +4,6 @@
  */
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { TechStack, ViewMode, Question, Difficulty, BackendWorkflowTopic } from '../types';
 import { useContent } from '../lib/content';
@@ -22,7 +21,8 @@ import { NetworkingCohortNotesViewer } from './NetworkingCohortNotesViewer';
 import { TypescriptCohortNotesViewer } from './TypescriptCohortNotesViewer';
 import { PracticeViewer } from './PracticeViewer';
 import { RightTopicNavbar } from './RightTopicNavbar';
-import { BookOpen, PanelLeftOpen, Loader2 } from 'lucide-react';
+import { SiteFooter } from './SiteFooter';
+import { PanelLeftOpen } from 'lucide-react';
 
 const STORAGE_KEY_COMPLETED = 'interview_prep_completed_v3';
 const STORAGE_KEY_BOOKMARKS = 'interview_prep_bookmarks_v3';
@@ -43,15 +43,10 @@ export function DashboardLayout() {
   const [animatedCodeOnly, setAnimatedCodeOnly] = useState<boolean>(false);
   const [activeNavId, setActiveNavId] = useState<string | null>(null);
   const [isSidebarVisible, setIsSidebarVisible] = useState<boolean>(true);
-  const [isTransitioning, setIsTransitioning] = useState<boolean>(false);
 
-  // Trigger smooth spinner on navigation changes
+  // Each page starts at the top
   useEffect(() => {
-    setIsTransitioning(true);
-    const timer = setTimeout(() => {
-      setIsTransitioning(false);
-    }, 400);
-    return () => clearTimeout(timer);
+    window.scrollTo(0, 0);
   }, [location.pathname]);
 
   // Sync Router URL params to internal state on mount or URL change
@@ -292,9 +287,9 @@ export function DashboardLayout() {
     const el = document.getElementById(`question-card-${questionId}`);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      el.classList.add('ring-2', 'ring-sky-400');
+      el.classList.add('bg-surface');
       setTimeout(() => {
-        el.classList.remove('ring-2', 'ring-sky-400');
+        el.classList.remove('bg-surface');
       }, 1600);
     }
   };
@@ -308,7 +303,7 @@ export function DashboardLayout() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-sky-500/20">
+    <div className="flex min-h-screen flex-col bg-paper text-ink">
       {/* Global Header */}
       <Header
         selectedStack={selectedStack}
@@ -329,13 +324,12 @@ export function DashboardLayout() {
       />
 
       {/* Main Content Area */}
-      {isTransitioning || !content ? (
-        <div className="flex-1 flex flex-col items-center justify-center min-h-[60vh] animate-fade-in">
-          <Loader2 className="w-10 h-10 text-sky-500 animate-spin mb-4" />
-          <p className="text-slate-400 font-medium text-sm animate-pulse">Loading content...</p>
-        </div>
+      {!content ? (
+        <p role="status" className="flex-1 px-4 py-24 text-center text-muted">
+          Loading…
+        </p>
       ) : viewMode === 'workflow' ? (
-        <div className="flex-1 animate-fade-up">
+        <div className="flex-1">
           {backendWorkflowTopic === 'auth' ? (
             <AuthCohortNotesViewer />
           ) : backendWorkflowTopic === 'api' ? (
@@ -361,15 +355,14 @@ export function DashboardLayout() {
           )}
         </div>
       ) : viewMode === 'practice' ? (
-        <div className="flex-1 animate-fade-up">
-          <PracticeViewer selectedStack={selectedStack} />
+        <div className="flex-1">
+          <PracticeViewer key={selectedStack} selectedStack={selectedStack} />
         </div>
       ) : (
-        <main className="flex-1 max-w-[1500px] w-full mx-auto px-4 sm:px-6 py-5">
-          <div className="flex gap-6 xl:gap-8 items-start">
-            {/* Left Side Navigation Bar (Topics & Submenu Questions) */}
-            {isSidebarVisible ? (
-              <aside className="hidden lg:block w-72 xl:w-80 shrink-0 sticky top-16 transition-all duration-300">
+        <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 sm:px-6">
+          <div className="flex items-start gap-10 xl:gap-14">
+            {isSidebarVisible && (
+              <aside className="sticky top-[var(--header-height)] hidden w-72 shrink-0 lg:block">
                 <RightTopicNavbar
                   groupedByStackAndTopic={groupedByStackAndTopic}
                   questionNumberMap={questionNumberMap}
@@ -380,31 +373,32 @@ export function DashboardLayout() {
                   onToggleHide={() => setIsSidebarVisible(false)}
                 />
               </aside>
-            ) : null}
+            )}
 
-            {/* Questions Column */}
-            <div className="flex-1 min-w-0 space-y-4 animate-fade-up">
+            <div className="min-w-0 flex-1 py-8 sm:py-10">
               {!isSidebarVisible && (
-                <div className="hidden lg:flex items-center gap-2 mb-2">
-                  <button
-                    onClick={() => setIsSidebarVisible(true)}
-                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-sky-400 hover:text-white hover:border-sky-500/50 hover:bg-slate-800/90 transition-all text-xs font-semibold shadow-sm"
-                    title="Show Topics sidebar"
-                  >
-                    <PanelLeftOpen className="w-4 h-4" />
-                    <span>Show Topics &amp; Questions</span>
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsSidebarVisible(true)}
+                  className="mb-6 hidden items-center gap-2 text-sm font-medium text-muted hover:text-ink lg:inline-flex"
+                >
+                  <PanelLeftOpen className="h-4 w-4" />
+                  Show contents
+                </button>
               )}
 
               {filteredQuestions.length === 0 ? (
-                <div className="text-center py-14 bg-slate-900 border border-slate-800 rounded-xl p-6">
-                  <BookOpen className="w-8 h-8 text-slate-600 mx-auto mb-2" />
-                  <h3 className="text-sm font-semibold text-slate-200">No questions match the current filter</h3>
-                  <p className="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
-                    Try clearing search keywords or resetting difficulty and topic filters.
+                <div className="py-20 text-center">
+                  <h2 className="text-xl font-semibold">
+                    {bookmarkedOnly && !searchQuery ? 'No saved questions here yet' : 'No questions match'}
+                  </h2>
+                  <p className="mx-auto mt-2 max-w-sm text-muted">
+                    {bookmarkedOnly && !searchQuery
+                      ? 'Use the bookmark beside a question to save it.'
+                      : 'Try a different search, or go back to the full list.'}
                   </p>
                   <button
+                    type="button"
                     onClick={() => {
                       setSelectedStack('all');
                       setSelectedTopic('all');
@@ -413,104 +407,51 @@ export function DashboardLayout() {
                       setSearchQuery('');
                       setBookmarkedOnly(false);
                     }}
-                    className="mt-3 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition-colors"
+                    className="mt-6 h-11 rounded-md bg-ink px-5 font-medium text-paper transition-opacity hover:opacity-85"
                   >
-                    Reset Filters
+                    Show all questions
                   </button>
                 </div>
               ) : (
-                <div className="space-y-8">
-                  {(['html', 'javascript', 'python', 'react', 'java', 'node', 'express', 'typescript', 'api', 'auth', 'database', 'middleware', 'reactnative', 'devops'] as const).map((stackKey) => {
+                <div className="space-y-16">
+                  {(Object.keys(groupedByStackAndTopic) as (keyof typeof groupedByStackAndTopic)[]).map((stackKey) => {
                     const topicGroups = groupedByStackAndTopic[stackKey];
-                    if (!topicGroups || topicGroups.length === 0) return null;
+                    if (topicGroups.length === 0) return null;
 
-                    const totalQuestionsInStack = topicGroups.reduce((acc, t) => acc + t.questions.length, 0);
-                    const cfg = STACK_CONFIG[stackKey];
-                    const stackCompletedCount = topicGroups
-                      .flatMap((t) => t.questions)
-                      .filter((q) => completedIds.includes(q.id)).length;
+                    const stackQuestions = topicGroups.flatMap((t) => t.questions);
+                    const completedCount = stackQuestions.filter((q) => completedIds.includes(q.id)).length;
 
                     return (
-                      <section key={stackKey} id={`section-${stackKey}`} className="space-y-4">
-                        {/* Section Stack Header */}
-                        <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
-                          <div className="flex items-center gap-2.5">
-                            <span className="text-lg">{cfg.icon}</span>
-                            <h2 className={`text-base sm:text-lg font-bold ${cfg.color}`}>
-                              {cfg.label}
-                            </h2>
-                            <span className="text-xs font-mono text-slate-400 bg-slate-900 px-2 py-0.5 rounded border border-slate-800">
-                              {totalQuestionsInStack} Questions
-                            </span>
+                      <section key={stackKey} id={`section-${stackKey}`}>
+                        <h1 className="text-[32px] font-semibold leading-tight tracking-[-0.02em] sm:text-4xl">
+                          {STACK_CONFIG[stackKey].label}
+                        </h1>
+                        <p className="mt-1 text-muted">
+                          {stackQuestions.length} {stackQuestions.length === 1 ? 'question' : 'questions'}, {completedCount} done
+                        </p>
+
+                        {topicGroups.map((group) => (
+                          <div
+                            key={group.topic}
+                            id={`topic-section-${group.topic.toLowerCase().replace(/[^a-z0-9]/g, '-')}`}
+                            className="mt-10"
+                          >
+                            <h2 className="border-b border-ink pb-3 text-xl font-semibold tracking-tight">{group.topic}</h2>
+                            {group.questions.map((q) => (
+                              <QuestionCard
+                                key={q.id}
+                                question={q}
+                                questionNumber={questionNumberMap.get(q.id)}
+                                isCompleted={completedIds.includes(q.id)}
+                                isBookmarked={bookmarkedIds.includes(q.id)}
+                                isOpen={openCardIds.has(q.id)}
+                                onToggleOpen={() => handleToggleCardOpen(q.id)}
+                                onToggleComplete={() => handleToggleComplete(q.id)}
+                                onToggleBookmark={() => handleToggleBookmark(q.id)}
+                              />
+                            ))}
                           </div>
-
-                          <div className="text-xs font-mono text-slate-400">
-                            {stackCompletedCount}/{totalQuestionsInStack} completed
-                          </div>
-                        </div>
-
-                        {/* Topic-Wise Groups */}
-                        <div className="space-y-5">
-                          {topicGroups.map((group) => {
-                            const topicSlug = group.topic.toLowerCase().replace(/[^a-z0-9]/g, '-');
-                            return (
-                              <div
-                                key={group.topic}
-                                id={`topic-section-${topicSlug}`}
-                                className="bg-slate-900/40 p-3.5 sm:p-4 rounded-xl border border-slate-800/80 space-y-3 scroll-mt-20 transition-colors"
-                              >
-                                {/* Topic Title Bar */}
-                                <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-800/60">
-                                  <div className="flex items-center gap-2">
-                                    <span className="w-2 h-2 rounded-full bg-sky-400"></span>
-                                    <h3 className="text-sm sm:text-base font-semibold text-slate-100 tracking-tight">
-                                      {group.topic}
-                                    </h3>
-                                    <span className="text-xs font-mono text-slate-400 bg-slate-800 px-2 py-0.5 rounded border border-slate-700/60">
-                                      {group.questions.length} {group.questions.length === 1 ? 'Question' : 'Questions'}
-                                    </span>
-                                  </div>
-
-                                  {/* Difficulty breakdown pills for this topic */}
-                                  <div className="flex items-center gap-1.5 text-[11px] font-mono">
-                                    {(['Beginner', 'Intermediate', 'Advanced'] as const).map((diff) => {
-                                      const count = group.questions.filter((q) => q.difficulty === diff).length;
-                                      if (count === 0) return null;
-                                      const style =
-                                        diff === 'Beginner'
-                                          ? 'text-emerald-400 bg-emerald-500/10 border-emerald-500/25 font-medium'
-                                          : diff === 'Intermediate'
-                                          ? 'text-amber-400 bg-amber-500/10 border-amber-500/25 font-medium'
-                                          : 'text-rose-400 bg-rose-500/10 border-rose-500/25 font-medium';
-                                      return (
-                                        <span key={diff} className={`px-2 py-0.5 rounded border ${style}`}>
-                                          {count} {diff}
-                                        </span>
-                                      );
-                                    })}
-                                  </div>
-                                </div>
-
-                                {/* Question Cards in this topic */}
-                                <div className="space-y-2.5">
-                                  {group.questions.map((q) => (
-                                    <QuestionCard
-                                      key={q.id}
-                                      question={q}
-                                      questionNumber={questionNumberMap.get(q.id)}
-                                      isCompleted={completedIds.includes(q.id)}
-                                      isBookmarked={bookmarkedIds.includes(q.id)}
-                                      isOpen={openCardIds.has(q.id)}
-                                      onToggleOpen={() => handleToggleCardOpen(q.id)}
-                                      onToggleComplete={() => handleToggleComplete(q.id)}
-                                      onToggleBookmark={() => handleToggleBookmark(q.id)}
-                                    />
-                                  ))}
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
+                        ))}
                       </section>
                     );
                   })}
@@ -521,28 +462,7 @@ export function DashboardLayout() {
         </main>
       )}
 
-      {/* Footer */}
-      <footer className="border-t border-slate-800 bg-slate-950 py-4 text-xs text-slate-500">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-slate-400">
-            <span className="font-semibold text-slate-300">Interview Master</span>
-            <span>•</span>
-            <span>All rights reserved</span>
-          </div>
-
-          <div className="flex items-center gap-1.5 text-slate-400">
-            <span>Created by</span>
-            <a
-              href="https://www.iamhimanshu.in/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-sky-400 hover:text-sky-300 font-medium underline underline-offset-2 transition-colors"
-            >
-              Himanshu
-            </a>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

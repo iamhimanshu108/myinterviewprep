@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { MobileContentsToggle } from './MobileContentsToggle';
 
 export const LayeredMvcCohortNotesViewer: React.FC = () => {
   const [activeSectionId, setActiveSectionId] = useState<string>('s01');
@@ -77,23 +78,11 @@ export const LayeredMvcCohortNotesViewer: React.FC = () => {
 
   return (
     <div className="ref-theme ref-layout-container">
-      {/* ── MOBILE SIDEBAR TOGGLE ── */}
-      <div className="md:hidden sticky top-0 z-30 p-3 bg-[var(--ink)] flex justify-between items-center shadow-sm">
-        <div className="flex items-center gap-2" style={{ color: 'var(--accent)' }}>
-          <span className="font-bold uppercase tracking-widest" style={{ fontFamily: 'var(--font-ibm)', fontSize: '10px' }}>Curriculum</span>
-        </div>
-        <button
-          onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-          className="px-3 py-1.5 border rounded text-xs font-semibold"
-          style={{ borderColor: 'rgba(255,255,255,0.2)', color: 'rgba(255,255,255,0.7)', backgroundColor: 'transparent' }}
-        >
-          {isSidebarOpen ? 'Hide' : 'Show'}
-        </button>
-      </div>
+      <MobileContentsToggle isOpen={isSidebarOpen} onToggle={() => setIsSidebarOpen(!isSidebarOpen)} />
 
       <nav className={`ref-sidebar ${isSidebarOpen ? 'block' : 'hidden'} md:block`}>
         <div className="ref-nav-brand">
-          <div className="logo">MVC<span className="accent-dot">.</span>101</div>
+          <div className="logo">MVC 101</div>
         </div>
 
         <div className="ref-nav-group-label">Foundations</div>
@@ -107,8 +96,7 @@ export const LayeredMvcCohortNotesViewer: React.FC = () => {
       </nav>
 
       <main className="ref-main-content">
-        <header className="ref-hero animate-fade-up">
-          <div className="ref-hero-eyebrow">Cohort · Backend · Session notes</div>
+        <header className="ref-hero">
           <h1>Architecting <em>Clean Applications</em></h1>
           <p className="ref-hero-desc">When codebases grow, putting everything in one file creates a tangled mess. Layered MVC solves this by giving every piece of code a clear, predictable home.</p>
           <div className="ref-hero-tags">
@@ -121,7 +109,7 @@ export const LayeredMvcCohortNotesViewer: React.FC = () => {
         </header>
 
         {/* ══ 01 ══ */}
-        <section className="ref-section-block animate-fade-up" id="s01">
+        <section className="ref-section-block" id="s01">
           <div className="ref-section-header">
             <div className="ref-section-num-big">01</div>
             <div className="ref-section-header-text">
@@ -141,7 +129,7 @@ export const LayeredMvcCohortNotesViewer: React.FC = () => {
         </section>
 
         {/* ══ 02 ══ */}
-        <section className="ref-section-block animate-fade-up" id="s02">
+        <section className="ref-section-block" id="s02">
           <div className="ref-section-header">
             <div className="ref-section-num-big">02</div>
             <div className="ref-section-header-text">

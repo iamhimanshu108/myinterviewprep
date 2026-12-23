@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { MobileContentsToggle } from './MobileContentsToggle';
 
 export const MiddlewareCohortNotesViewer: React.FC = () => {
   const [activeSectionId, setActiveSectionId] = useState<string>('s01');
@@ -78,23 +79,11 @@ export const MiddlewareCohortNotesViewer: React.FC = () => {
 
   return (
     <div className="ref-theme ref-layout-container">
-      {/* ── MOBILE SIDEBAR TOGGLE ── */}
-      <div className="md:hidden sticky top-0 z-30 p-3 bg-[var(--sidebar-bg)] flex justify-between items-center shadow-sm">
-        <div className="flex items-center gap-2" style={{ color: 'var(--accent)' }}>
-          <span className="font-bold uppercase tracking-widest" style={{fontFamily: 'var(--font-ibm)', fontSize: '10px'}}>Curriculum</span>
-        </div>
-        <button 
-          onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-          className="px-3 py-1.5 border rounded text-xs font-semibold"
-          style={{ borderColor: 'rgba(255,255,255,0.2)', color: 'rgba(255,255,255,0.7)', backgroundColor: 'transparent' }}
-        >
-          {isSidebarOpen ? 'Hide' : 'Show'}
-        </button>
-      </div>
+      <MobileContentsToggle isOpen={isSidebarOpen} onToggle={() => setIsSidebarOpen(!isSidebarOpen)} />
 
       <nav className={`ref-sidebar ${isSidebarOpen ? 'block' : 'hidden'} md:block`}>
         <div className="ref-nav-brand">
-          <div className="logo">Middleware<span className="accent-dot">.</span>101</div>
+          <div className="logo">Middleware 101</div>
         </div>
 
         <div className="ref-nav-group-label">Foundations</div>
@@ -107,8 +96,7 @@ export const MiddlewareCohortNotesViewer: React.FC = () => {
       </nav>
 
       <main className="ref-main-content">
-        <header className="ref-hero animate-fade-up">
-          <div className="ref-hero-eyebrow">Cohort · Backend · Session notes</div>
+        <header className="ref-hero">
           <h1>The man in the <em>middle</em></h1>
           <p className="ref-hero-desc">When a request arrives at your server, it doesn't just teleport to your controller. It runs through a gauntlet of functions called middlewares. They are the bouncers, translators, and loggers of your backend.</p>
           <div className="ref-hero-tags">
@@ -120,7 +108,7 @@ export const MiddlewareCohortNotesViewer: React.FC = () => {
         </header>
 
         {/* ══ 01 ══ */}
-        <section className="ref-section-block animate-fade-up" id="s01">
+        <section className="ref-section-block" id="s01">
           <div className="ref-section-header">
             <div className="ref-section-num-big">01</div>
             <div className="ref-section-header-text">
@@ -145,7 +133,7 @@ export const MiddlewareCohortNotesViewer: React.FC = () => {
         </section>
 
         {/* ══ 02 ══ */}
-        <section className="ref-section-block animate-fade-up" id="s02">
+        <section className="ref-section-block" id="s02">
           <div className="ref-section-header">
             <div className="ref-section-num-big">02</div>
             <div className="ref-section-header-text">
@@ -161,7 +149,6 @@ export const MiddlewareCohortNotesViewer: React.FC = () => {
           </ul>
 
           <div className="ref-warning-box">
-            <div className="ref-warning-box-icon">⚠️</div>
             <p className="ref-warning-box-text">If a middleware function does not call <code>next()</code> and does not send a response, the request will hang forever, and the client will eventually get a timeout error.</p>
           </div>
 
@@ -174,14 +161,14 @@ export const MiddlewareCohortNotesViewer: React.FC = () => {
             </div>
             {quizResults['quiz-mw-01'] && (
               <div className={`ref-quiz-feedback ${quizResults['quiz-mw-01'].isCorrect ? 'correct' : 'incorrect'}`}>
-                {quizResults['quiz-mw-01'].isCorrect ? '✓ Exactly! If the token is invalid, you must send a response (res.status(401)) and NOT call next().' : '✗ Try again. Remember what next() does.'}
+                {quizResults['quiz-mw-01'].isCorrect ? 'Exactly! If the token is invalid, you must send a response (res.status(401)) and NOT call next().' : 'Try again. Remember what next() does.'}
               </div>
             )}
           </div>
         </section>
 
         {/* ══ 03 ══ */}
-        <section className="ref-section-block animate-fade-up" id="s03">
+        <section className="ref-section-block" id="s03">
           <div className="ref-section-header">
             <div className="ref-section-num-big">03</div>
             <div className="ref-section-header-text">
@@ -227,7 +214,7 @@ export const MiddlewareCohortNotesViewer: React.FC = () => {
         </section>
 
         {/* ══ 04 ══ */}
-        <section className="ref-section-block animate-fade-up" id="s04">
+        <section className="ref-section-block" id="s04">
           <div className="ref-section-header">
             <div className="ref-section-num-big">04</div>
             <div className="ref-section-header-text">
@@ -239,22 +226,22 @@ export const MiddlewareCohortNotesViewer: React.FC = () => {
           <p>Here is how you write a simple middleware that logs the HTTP method and URL for every incoming request across different frameworks.</p>
 
           <div className="mt-6">
-            <div className="flex gap-2 mb-2">
+            <div className="flex flex-wrap gap-2 mb-2">
               <button 
                 onClick={() => setActiveLangTab('express')} 
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-all ${activeLangTab === 'express' ? 'bg-[var(--accent)] text-white shadow-sm' : 'bg-slate-800/50 text-slate-400 hover:text-slate-200 hover:bg-slate-800'}`}
+                className={`ref-badge ${activeLangTab === 'express' ? 'ref-badge-accent' : ''}`}
               >Express.js</button>
               <button 
                 onClick={() => setActiveLangTab('fastapi')} 
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-all ${activeLangTab === 'fastapi' ? 'bg-[var(--accent)] text-white shadow-sm' : 'bg-slate-800/50 text-slate-400 hover:text-slate-200 hover:bg-slate-800'}`}
+                className={`ref-badge ${activeLangTab === 'fastapi' ? 'ref-badge-accent' : ''}`}
               >FastAPI</button>
               <button 
                 onClick={() => setActiveLangTab('django')} 
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-all ${activeLangTab === 'django' ? 'bg-[var(--accent)] text-white shadow-sm' : 'bg-slate-800/50 text-slate-400 hover:text-slate-200 hover:bg-slate-800'}`}
+                className={`ref-badge ${activeLangTab === 'django' ? 'ref-badge-accent' : ''}`}
               >Django</button>
               <button 
                 onClick={() => setActiveLangTab('springboot')} 
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-all ${activeLangTab === 'springboot' ? 'bg-[var(--accent)] text-white shadow-sm' : 'bg-slate-800/50 text-slate-400 hover:text-slate-200 hover:bg-slate-800'}`}
+                className={`ref-badge ${activeLangTab === 'springboot' ? 'ref-badge-accent' : ''}`}
               >Spring Boot</button>
             </div>
 

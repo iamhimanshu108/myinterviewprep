@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { MobileContentsToggle } from './MobileContentsToggle';
 
 export const OsMemoryCohortNotesViewer: React.FC = () => {
   const [activeSectionId, setActiveSectionId] = useState<string>('s01');
@@ -65,22 +66,11 @@ export const OsMemoryCohortNotesViewer: React.FC = () => {
 
   return (
     <div className="ref-theme ref-layout-container">
-      <div className="md:hidden sticky top-0 z-30 p-3 bg-[var(--ink)] flex justify-between items-center shadow-sm">
-        <div className="flex items-center gap-2" style={{ color: 'var(--accent)' }}>
-          <span className="font-bold uppercase tracking-widest" style={{ fontFamily: 'var(--font-ibm)', fontSize: '10px' }}>Curriculum</span>
-        </div>
-        <button
-          onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-          className="px-3 py-1.5 border rounded text-xs font-semibold"
-          style={{ borderColor: 'rgba(255,255,255,0.2)', color: 'rgba(255,255,255,0.7)', backgroundColor: 'transparent' }}
-        >
-          {isSidebarOpen ? 'Hide' : 'Show'}
-        </button>
-      </div>
+      <MobileContentsToggle isOpen={isSidebarOpen} onToggle={() => setIsSidebarOpen(!isSidebarOpen)} />
 
       <nav className={`ref-sidebar ${isSidebarOpen ? 'block' : 'hidden'} md:block`}>
         <div className="ref-nav-brand">
-          <div className="logo">OS<span className="accent-dot">.</span>101</div>
+          <div className="logo">OS 101</div>
         </div>
 
         <div className="ref-nav-group-label">Foundations</div>
@@ -93,8 +83,7 @@ export const OsMemoryCohortNotesViewer: React.FC = () => {
       </nav>
 
       <main className="ref-main-content">
-        <header className="ref-hero animate-fade-up">
-          <div className="ref-hero-eyebrow">Cohort · Systems · Session notes</div>
+        <header className="ref-hero">
           <h1>Understanding <em>the Machine</em></h1>
           <p className="ref-hero-desc">To write highly optimized backend code, you must understand how the operating system manages processes, threads, and memory.</p>
           <div className="ref-hero-tags">
@@ -107,7 +96,7 @@ export const OsMemoryCohortNotesViewer: React.FC = () => {
         </header>
 
         {/* ══ 01 ══ */}
-        <section className="ref-section-block animate-fade-up" id="s01">
+        <section className="ref-section-block" id="s01">
           <div className="ref-section-header">
             <div className="ref-section-num-big">01</div>
             <div className="ref-section-header-text">
@@ -125,7 +114,7 @@ export const OsMemoryCohortNotesViewer: React.FC = () => {
         </section>
         
         {/* ══ 02 ══ */}
-        <section className="ref-section-block animate-fade-up" id="s02">
+        <section className="ref-section-block" id="s02">
           <div className="ref-section-header">
             <div className="ref-section-num-big">02</div>
             <div className="ref-section-header-text">
