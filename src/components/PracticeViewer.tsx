@@ -1,14 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { ListTree, ChevronDown, ChevronRight, Eye, EyeOff, Terminal } from 'lucide-react';
 import { TechStack } from '../types';
-import { PRACTICE_DATA } from '../data/practiceData';
+import { useContent } from '../lib/content';
+import { STACK_CONFIG } from './Header';
 
 interface PracticeViewerProps {
   selectedStack: TechStack;
 }
 
 export const PracticeViewer: React.FC<PracticeViewerProps> = ({ selectedStack }) => {
-  const currentData = PRACTICE_DATA[selectedStack] || [];
+  const currentData = useContent()?.practice[selectedStack] || [];
   
   const [activeSectionId, setActiveSectionId] = useState<string>(currentData[0]?.sections[0]?.id || '');
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -204,7 +205,7 @@ export const PracticeViewer: React.FC<PracticeViewerProps> = ({ selectedStack })
       <main className="ref-main-content pb-32">
         <header className="ref-hero animate-fade-up">
           <div className="ref-hero-eyebrow">Comprehensive Practice Sets</div>
-          <h1>📑 JavaScript <em>Interview Prep</em></h1>
+          <h1>📑 {STACK_CONFIG[selectedStack].label} <em>Interview Prep</em></h1>
           
           <div className="mt-8 bg-slate-900/50 border border-slate-700/50 rounded-xl p-5 md:p-6 backdrop-blur-sm">
             <h3 className="text-lg font-bold text-slate-200 mb-4 flex items-center gap-2">
@@ -233,7 +234,7 @@ export const PracticeViewer: React.FC<PracticeViewerProps> = ({ selectedStack })
               </li>
             </ul>
             <p className="mt-5 text-sm text-slate-400 italic border-l-2 border-emerald-500/30 pl-4 py-1">
-              The more you practice on your own, the faster your JavaScript skills will improve.
+              The more you practice on your own, the faster your {STACK_CONFIG[selectedStack].label} skills will improve.
             </p>
           </div>
         </header>
