@@ -7,6 +7,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { TechStack, ViewMode, Question, Difficulty, BackendWorkflowTopic } from '../types';
 import { useContent } from '../lib/content';
+import { useProgress } from '../lib/progress';
 import { Header, STACK_CONFIG } from './Header';
 import { QuestionCard } from './QuestionCard';
 import { BackendWorkflowViewer } from './BackendWorkflowViewer';
@@ -24,14 +25,12 @@ import { RightTopicNavbar } from './RightTopicNavbar';
 import { SiteFooter } from './SiteFooter';
 import { PanelLeftOpen } from 'lucide-react';
 
-const STORAGE_KEY_COMPLETED = 'interview_prep_completed_v3';
-const STORAGE_KEY_BOOKMARKS = 'interview_prep_bookmarks_v3';
-
 export function DashboardLayout() {
   const { topicId, stackId } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
   const content = useContent();
+  const { completedIds, bookmarkedIds, toggleCompleted, toggleBookmarked } = useProgress();
   // Navigation & Filtering
   const [selectedStack, setSelectedStack] = useState<TechStack>('all');
   const [selectedTopic, setSelectedTopic] = useState<string>('all');
@@ -67,59 +66,10 @@ export function DashboardLayout() {
     }
   }, [topicId, stackId, location.pathname]);
 
-  // Persistence States
-  const [completedIds, setCompletedIds] = useState<string[]>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY_COMPLETED);
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
-
-  const [bookmarkedIds, setBookmarkedIds] = useState<string[]>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY_BOOKMARKS);
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
-
   // Accordion open/close state
   const [openCardIds, setOpenCardIds] = useState<Set<string>>(() => 
     new Set(['react-1', 'java-1', 'js-1', 'node-1', 'exp-1'])
   );
-
-  // Sync with LocalStorage
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY_COMPLETED, JSON.stringify(completedIds));
-    } catch (e) {
-      console.warn('Could not save completedIds to localStorage', e);
-    }
-  }, [completedIds]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY_BOOKMARKS, JSON.stringify(bookmarkedIds));
-    } catch (e) {
-      console.warn('Could not save bookmarkedIds to localStorage', e);
-    }
-  }, [bookmarkedIds]);
-
-  // Handlers for toggles
-  const handleToggleComplete = (id: string) => {
-    setCompletedIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
-  };
-
-  const handleToggleBookmark = (id: string) => {
-    setBookmarkedIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
-  };
 
   const handleToggleCardOpen = (id: string) => {
     setOpenCardIds((prev) => {
@@ -446,8 +396,8 @@ export function DashboardLayout() {
                                 isBookmarked={bookmarkedIds.includes(q.id)}
                                 isOpen={openCardIds.has(q.id)}
                                 onToggleOpen={() => handleToggleCardOpen(q.id)}
-                                onToggleComplete={() => handleToggleComplete(q.id)}
-                                onToggleBookmark={() => handleToggleBookmark(q.id)}
+                                onToggleComplete={() => toggleCompleted(q.id)}
+                                onToggleBookmark={() => toggleBookmarked(q.id)}
                               />
                             ))}
                           </div>

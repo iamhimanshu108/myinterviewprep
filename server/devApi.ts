@@ -6,7 +6,7 @@ export const devApi = (): Plugin => ({
   apply: 'serve',
   configureServer(server) {
     const env = loadEnv(server.config.mode, server.config.root, '');
-    for (const key of ['DATABASE_URL', 'ADMIN_PASSWORD']) process.env[key] ??= env[key] ?? '';
+    for (const key of ['DATABASE_URL', 'ADMIN_PASSWORD', 'GOOGLE_CLIENT_ID']) process.env[key] ??= env[key] ?? '';
 
     server.middlewares.use(async (req, res, next) => {
       const url = new URL(req.url ?? '/', `http://${req.headers.host}`);
