@@ -1,21 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { 
-  ChevronLeft, 
-  ChevronRight, 
-  Play, 
-  Pause,
-  AlertTriangle,
-  Lightbulb,
-  CheckCircle2,
-  Check,
-  HelpCircle,
-  Layers,
-  Boxes
-} from 'lucide-react';
 import { BackendWorkflowTopic } from '../types';
 import { useContent } from '../lib/content';
-import { VsCodeSnippet } from './VsCodeSnippet';
 import { WorkflowCodebase } from '../types';
+import { MobileContentsToggle } from './MobileContentsToggle';
 
 interface BackendWorkflowViewerProps {
   selectedTopic: BackendWorkflowTopic;
@@ -114,18 +101,9 @@ export const BackendWorkflowViewer: React.FC<BackendWorkflowViewerProps> = ({ se
 
   const frameworksList = React.useMemo(() => {
     return Object.entries((currentTopicData?.codebases || {})).map(([key, cb]: [string, any]) => {
-      let icon = "⚡";
-      if (key === "express") icon = "🟢";
-      else if (key === 'springboot') icon = '🍃';
-      else if (key === 'fastapi') icon = '⚡';
-      else if (key === 'django') icon = '🐍';
-      else if (key === 'react') icon = '⚛️';
-      else if (key === 'docker') icon = '🐳';
-
       return {
         id: key,
         label: cb.frameworkName.split('(')[0].trim(),
-        icon,
         lang: cb.language
       };
     });
@@ -133,32 +111,18 @@ export const BackendWorkflowViewer: React.FC<BackendWorkflowViewerProps> = ({ se
 
   if (!currentTopicData) {
     return (
-      <div className="flex flex-col md:flex-row min-h-screen bg-slate-950 items-center justify-center text-slate-400 font-sans">
-        <div className="animate-pulse font-mono-ref tracking-widest text-xs uppercase">Loading Curriculum...</div>
-      </div>
+      <p role="status" className="px-4 py-24 text-center text-muted">This topic isn't available.</p>
     );
   }
 
   return (
     <div className="ref-theme ref-layout-container">
-      {/* ── MOBILE SIDEBAR TOGGLE ── */}
-      <div className="md:hidden sticky top-0 z-30 p-3 bg-[var(--ink)] flex justify-between items-center shadow-sm">
-        <div className="flex items-center gap-2" style={{ color: 'var(--accent)' }}>
-          <span className="font-bold uppercase tracking-widest" style={{fontFamily: 'var(--font-ibm)', fontSize: '10px'}}>Curriculum</span>
-        </div>
-        <button 
-          onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-          className="px-3 py-1.5 border rounded text-xs font-semibold"
-          style={{ borderColor: 'rgba(255,255,255,0.2)', color: 'rgba(255,255,255,0.7)', backgroundColor: 'transparent' }}
-        >
-          {isSidebarOpen ? 'Hide' : 'Show'}
-        </button>
-      </div>
+      <MobileContentsToggle isOpen={isSidebarOpen} onToggle={() => setIsSidebarOpen(!isSidebarOpen)} />
 
       <nav className={`ref-sidebar ${isSidebarOpen ? 'block' : 'hidden'} md:block`}>
         <div className="ref-nav-brand">
-          <div className="logo">{currentTopicData.title.substring(0, 15)}<span className="accent-dot">.</span></div>
-          <div className="sub">Interview Master · Flow</div>
+          <div className="logo">{currentTopicData.title}</div>
+          <div className="sub">Flow</div>
         </div>
 
         {(Object.keys(groupedNav) as (keyof typeof groupedNav)[]).map((groupName) => {
@@ -187,8 +151,7 @@ export const BackendWorkflowViewer: React.FC<BackendWorkflowViewerProps> = ({ se
       </nav>
 
       <main className="ref-main-content">
-        <header className="ref-hero animate-fade-up">
-          <div className="ref-hero-eyebrow">Backend Workflow</div>
+        <header className="ref-hero">
           <h1>{currentTopicData.title}</h1>
           <p className="ref-hero-desc">{currentTopicData.subtitle}. {currentTopicData.tagline}</p>
           <div className="ref-hero-tags">
@@ -200,7 +163,7 @@ export const BackendWorkflowViewer: React.FC<BackendWorkflowViewerProps> = ({ se
 
         {/* Foundations Section */}
         {currentTopicData.sections?.[0] && (
-          <section className="ref-section-block animate-fade-up" id={currentTopicData.sections[0].id}>
+          <section className="ref-section-block" id={currentTopicData.sections[0].id}>
             <div className="ref-section-header">
               <div className="ref-section-num-big">01</div>
               <div className="ref-section-header-text">
@@ -220,7 +183,7 @@ export const BackendWorkflowViewer: React.FC<BackendWorkflowViewerProps> = ({ se
 
         {/* Flow Stepper Section */}
         {currentTopicData.flowSteps && currentTopicData.flowSteps.length > 0 && currentTopicData.sections?.[1] && (
-          <section className="ref-section-block animate-fade-up" id={currentTopicData.sections[1].id}>
+          <section className="ref-section-block" id={currentTopicData.sections[1].id}>
             <div className="ref-section-header">
               <div className="ref-section-num-big">02</div>
               <div className="ref-section-header-text">
@@ -291,7 +254,7 @@ export const BackendWorkflowViewer: React.FC<BackendWorkflowViewerProps> = ({ se
                 </svg>
               </div>
               <div className="ref-stepper-caption">
-                <div className="ref-step-name">{stepIndex + 1} · {currentStep.name}</div>
+                <div className="ref-step-name">{stepIndex + 1}. {currentStep.name}</div>
                 <p className="ref-step-detail">{currentStep.detail}</p>
               </div>
               <div className="ref-stepper-controls">
@@ -299,20 +262,20 @@ export const BackendWorkflowViewer: React.FC<BackendWorkflowViewerProps> = ({ se
                   className="ref-stepper-btn" 
                   onClick={() => setStepIndex((prev) => (prev > 0 ? prev - 1 : (currentTopicData?.flowSteps?.length || 1) - 1))}
                 >
-                  ← Back
+                  Back
                 </button>
                 <button 
                   className="ref-stepper-btn" 
                   onClick={() => setIsStepperAutoPlaying(!isStepperAutoPlaying)}
                 >
-                  {isStepperAutoPlaying ? 'Pause' : 'Auto Play'}
+                  {isStepperAutoPlaying ? 'Pause' : 'Play'}
                 </button>
                 <span className="ref-stepper-count">Step <b>{stepIndex + 1}</b> / {currentTopicData.flowSteps.length}</span>
                 <button 
                   className="ref-stepper-btn" 
                   onClick={() => setStepIndex((prev) => (prev + 1) % (currentTopicData?.flowSteps?.length || 1))}
                 >
-                  Forward →
+                  Next
                 </button>
               </div>
             </div>
@@ -321,7 +284,7 @@ export const BackendWorkflowViewer: React.FC<BackendWorkflowViewerProps> = ({ se
 
         {/* Codebases Section */}
         {currentTopicData.codebases && Object.keys(currentTopicData.codebases).length > 0 && currentTopicData.sections?.[2] && (
-          <section className="ref-section-block animate-fade-up" id={currentTopicData.sections[2].id}>
+          <section className="ref-section-block" id={currentTopicData.sections[2].id}>
             <div className="ref-section-header">
               <div className="ref-section-num-big">03</div>
               <div className="ref-section-header-text">
@@ -334,7 +297,6 @@ export const BackendWorkflowViewer: React.FC<BackendWorkflowViewerProps> = ({ se
                <button
                 onClick={() => setSelectedFramework('all')}
                 className={`ref-badge ${selectedFramework === 'all' ? 'ref-badge-accent' : ''}`}
-                style={selectedFramework !== 'all' ? { backgroundColor: 'var(--paper3)', color: 'var(--muted)' } : {}}
               >
                 Compare All
               </button>
@@ -343,9 +305,8 @@ export const BackendWorkflowViewer: React.FC<BackendWorkflowViewerProps> = ({ se
                   key={fw.id}
                   onClick={() => setSelectedFramework(fw.id)}
                   className={`ref-badge ${selectedFramework === fw.id ? 'ref-badge-accent' : ''}`}
-                  style={selectedFramework !== fw.id ? { backgroundColor: 'var(--paper3)', color: 'var(--muted)' } : {}}
                 >
-                  {fw.icon} {fw.label}
+                  {fw.label}
                 </button>
               ))}
             </div>
@@ -360,9 +321,9 @@ export const BackendWorkflowViewer: React.FC<BackendWorkflowViewerProps> = ({ se
                 <div key={fwKey} style={{marginBottom: '32px'}}>
                   <div className="ref-code-block">
                     <div className="ref-code-header">
-                      <span className="ref-code-label">{codebase.frameworkName} • {codebase.fileLabel}</span>
+                      <span className="ref-code-label">{codebase.frameworkName}, {codebase.fileLabel}</span>
                       <button className="ref-code-copy-btn" onClick={() => handleCopyCode(codebase.code, fwKey)}>
-                        {copiedKey === fwKey ? 'copied' : 'copy'}
+                        {copiedKey === fwKey ? 'Copied' : 'Copy'}
                       </button>
                     </div>
                     <pre className="ref-code-pre">
@@ -371,7 +332,6 @@ export const BackendWorkflowViewer: React.FC<BackendWorkflowViewerProps> = ({ se
                   </div>
                   
                   <div className="ref-note-box">
-                    <div className="ref-note-box-icon">💡</div>
                     <p className="ref-note-box-text">
                       <strong>How to understand this code:</strong><br/>
                       {codebase.explanation}
@@ -391,12 +351,12 @@ export const BackendWorkflowViewer: React.FC<BackendWorkflowViewerProps> = ({ se
 
         {/* Quizzes & Best Practices */}
         {currentTopicData.quiz && (
-          <section className="ref-section-block animate-fade-up" id={currentTopicData.sections?.[currentTopicData.sections.length-1]?.id || 'quiz-section'}>
+          <section className="ref-section-block" id={currentTopicData.sections?.[currentTopicData.sections.length-1]?.id || 'quiz-section'}>
             <div className="ref-section-header">
               <div className="ref-section-num-big">04</div>
               <div className="ref-section-header-text">
-                <div className="ref-section-title">Knowledge Check & Pitfalls</div>
-                <div className="ref-section-subtitle">Test your backend mastery</div>
+                <div className="ref-section-title">Check yourself</div>
+                <div className="ref-section-subtitle">A quick question, then mistakes to avoid</div>
               </div>
             </div>
 
@@ -428,8 +388,8 @@ export const BackendWorkflowViewer: React.FC<BackendWorkflowViewerProps> = ({ se
               </div>
               {quizResults[selectedTopic] && (
                 <div className={`ref-quiz-feedback ${quizResults[selectedTopic].isCorrect ? 'correct' : 'incorrect'}`}>
-                  {quizResults[selectedTopic].isCorrect ? '✓ Correct! ' : '✗ Incorrect. '}
-                  <span style={{textTransform: 'none', fontFamily: 'var(--font-dm)', fontSize: '13px'}}>{currentTopicData.quiz.explanation}</span>
+                  {quizResults[selectedTopic].isCorrect ? 'Correct! ' : 'Incorrect. '}
+                  <span style={{fontWeight: 400, color: 'var(--ink)'}}>{currentTopicData.quiz.explanation}</span>
                 </div>
               )}
             </div>
@@ -437,7 +397,7 @@ export const BackendWorkflowViewer: React.FC<BackendWorkflowViewerProps> = ({ se
             {currentTopicData.commonMistakes && currentTopicData.commonMistakes.length > 0 && (
               <>
                 <h3>Mistakes to avoid</h3>
-                <table className="compare-table">
+                <table className="ref-compare-table">
                   <thead>
                     <tr><th>Mistake</th><th>What it costs you</th><th>Do this instead</th></tr>
                   </thead>
@@ -456,9 +416,8 @@ export const BackendWorkflowViewer: React.FC<BackendWorkflowViewerProps> = ({ se
 
             {currentTopicData.bestPractices && currentTopicData.bestPractices.length > 0 && (
               <>
-                <h3>Golden Architectural Best Practices</h3>
+                <h3>Best practices</h3>
                 <div className="ref-concept-box">
-                  <div className="ref-concept-box-label">Rules to Live By</div>
                   <ul className="ref-concept-box-text" style={{marginTop: '8px'}}>
                     {currentTopicData.bestPractices.map((bp, idx) => (
                       <li key={idx}>{bp}</li>

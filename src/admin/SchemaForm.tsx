@@ -3,11 +3,11 @@ import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Plus, Trash2 } from 'luc
 import { emptyValue, type Field, type ObjectField } from './schema';
 
 export const inputClass =
-  'w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-sky-500 focus:outline-none';
+  'w-full rounded-md border border-rule bg-paper px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none';
 export const iconButtonClass =
-  'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-800 hover:text-slate-100 disabled:pointer-events-none disabled:opacity-30';
+  'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-surface hover:text-ink disabled:pointer-events-none disabled:opacity-30';
 const addButtonClass =
-  'inline-flex items-center gap-1.5 rounded-lg border border-dashed border-slate-700 px-3 py-2 text-sm text-slate-300 transition-colors hover:border-sky-500 hover:text-sky-300';
+  'inline-flex items-center gap-1.5 rounded-md border border-dashed border-rule px-3 py-2 text-sm text-ink transition-colors hover:border-accent hover:text-accent';
 
 type Dict = Record<string, unknown>;
 
@@ -89,12 +89,12 @@ function InputField({ field, value, onChange, parent, hideLabel }: FieldProps) {
 
   return (
     <div>
-      <label htmlFor={id} className={hideLabel ? 'sr-only' : 'mb-1.5 block text-sm font-medium text-slate-300'}>
+      <label htmlFor={id} className={hideLabel ? 'sr-only' : 'mb-1.5 block text-sm font-medium text-ink'}>
         {field.label}
-        {field.optional && <span className="font-normal text-slate-500"> (optional)</span>}
+        {field.optional && <span className="font-normal text-muted"> (optional)</span>}
       </label>
       {input}
-      {!hideLabel && field.hint && <p className="mt-1 text-xs text-slate-500">{field.hint}</p>}
+      {!hideLabel && field.hint && <p className="mt-1 text-xs text-muted">{field.hint}</p>}
     </div>
   );
 }
@@ -102,12 +102,12 @@ function InputField({ field, value, onChange, parent, hideLabel }: FieldProps) {
 function Heading({ field, count }: { field: Field; count?: number }) {
   return (
     <div className="mb-2">
-      <h3 className="text-sm font-semibold text-slate-200">
+      <h3 className="text-sm font-semibold text-ink">
         {field.label}
-        {count !== undefined && <span className="font-normal text-slate-500"> · {count}</span>}
-        {field.optional && <span className="font-normal text-slate-500"> (optional)</span>}
+        {count !== undefined && <span className="font-normal text-muted"> · {count}</span>}
+        {field.optional && <span className="font-normal text-muted"> (optional)</span>}
       </h3>
-      {field.hint && <p className="text-xs text-slate-500">{field.hint}</p>}
+      {field.hint && <p className="text-xs text-muted">{field.hint}</p>}
     </div>
   );
 }
@@ -139,7 +139,7 @@ function ListField({ field, value, onChange }: FieldProps<Extract<Field, { kind:
           );
           const name = `${field.itemLabel} ${i + 1}`;
           return (
-            <div key={i} className={simple ? '' : 'rounded-lg border border-slate-800 bg-slate-900/50'}>
+            <div key={i} className={simple ? '' : 'rounded-md border border-rule bg-surface'}>
               <div className="flex items-start gap-1">
                 {simple ? (
                   <div className="min-w-0 flex-1">{editor}</div>
@@ -148,10 +148,10 @@ function ListField({ field, value, onChange }: FieldProps<Extract<Field, { kind:
                     type="button"
                     aria-expanded={isOpen}
                     onClick={() => setOpenIndex(isOpen ? null : i)}
-                    className="flex min-w-0 flex-1 items-center gap-2 px-3 py-2 text-left text-sm text-slate-200"
+                    className="flex min-w-0 flex-1 items-center gap-2 px-3 py-2 text-left text-sm text-ink"
                   >
                     {isOpen ? <ChevronDown className="h-4 w-4 shrink-0" /> : <ChevronRight className="h-4 w-4 shrink-0" />}
-                    <span className="shrink-0 text-slate-500">{i + 1}.</span>
+                    <span className="shrink-0 text-muted">{i + 1}.</span>
                     <span className="truncate">{summarize(item) || `New ${field.itemLabel.toLowerCase()}`}</span>
                   </button>
                 )}
@@ -169,7 +169,7 @@ function ListField({ field, value, onChange }: FieldProps<Extract<Field, { kind:
                 </button>
                 <button
                   type="button"
-                  className={`${iconButtonClass} hover:text-rose-400`}
+                  className={`${iconButtonClass} hover:text-bad`}
                   aria-label={`Remove ${name}`}
                   onClick={() => {
                     onChange(items.filter((_, j) => j !== i));
@@ -179,7 +179,7 @@ function ListField({ field, value, onChange }: FieldProps<Extract<Field, { kind:
                   <Trash2 className="h-4 w-4" />
                 </button>
               </div>
-              {!simple && isOpen && <div className="border-t border-slate-800 p-3 sm:p-4">{editor}</div>}
+              {!simple && isOpen && <div className="border-t border-rule p-3 sm:p-4">{editor}</div>}
             </div>
           );
         })}
@@ -216,20 +216,20 @@ function MapField({ field, value, onChange }: FieldProps<Extract<Field, { kind: 
         {entries.map(([key, item]) => {
           const isOpen = openKey === key;
           return (
-            <div key={key} className="rounded-lg border border-slate-800 bg-slate-900/50">
+            <div key={key} className="rounded-md border border-rule bg-surface">
               <div className="flex items-start gap-1">
                 <button
                   type="button"
                   aria-expanded={isOpen}
                   onClick={() => setOpenKey(isOpen ? null : key)}
-                  className="flex min-w-0 flex-1 items-center gap-2 px-3 py-2 text-left text-sm text-slate-200"
+                  className="flex min-w-0 flex-1 items-center gap-2 px-3 py-2 text-left text-sm text-ink"
                 >
                   {isOpen ? <ChevronDown className="h-4 w-4 shrink-0" /> : <ChevronRight className="h-4 w-4 shrink-0" />}
                   <span className="truncate">{String((item as Dict).frameworkName || `New ${field.itemLabel.toLowerCase()}`)}</span>
                 </button>
                 <button
                   type="button"
-                  className={`${iconButtonClass} hover:text-rose-400`}
+                  className={`${iconButtonClass} hover:text-bad`}
                   aria-label={`Remove ${field.itemLabel.toLowerCase()} ${key}`}
                   onClick={() => onChange(Object.fromEntries(entries.filter(([other]) => other !== key)))}
                 >
@@ -237,7 +237,7 @@ function MapField({ field, value, onChange }: FieldProps<Extract<Field, { kind: 
                 </button>
               </div>
               {isOpen && (
-                <div className="border-t border-slate-800 p-3 sm:p-4">
+                <div className="border-t border-rule p-3 sm:p-4">
                   <SchemaField field={field.of} value={item} hideLabel onChange={(next) => onChange({ ...(value as Dict), [key]: next })} />
                 </div>
               )}
@@ -286,12 +286,12 @@ function ObjectFields({ field, value, onChange, hideLabel }: FieldProps<ObjectFi
       <div className="flex items-start justify-between">
         <Heading field={field} />
         {field.optional && (
-          <button type="button" className="text-sm text-slate-400 hover:text-rose-400" onClick={() => onChange(undefined)}>
+          <button type="button" className="text-sm text-muted hover:text-bad" onClick={() => onChange(undefined)}>
             Remove
           </button>
         )}
       </div>
-      <div className="rounded-lg border border-slate-800 p-3 sm:p-4">{fields}</div>
+      <div className="rounded-md border border-rule p-3 sm:p-4">{fields}</div>
     </div>
   );
 }

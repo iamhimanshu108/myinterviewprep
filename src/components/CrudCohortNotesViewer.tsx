@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { MobileContentsToggle } from './MobileContentsToggle';
 
 export const CrudCohortNotesViewer: React.FC = () => {
   const [activeSectionId, setActiveSectionId] = useState<string>('s01');
@@ -78,23 +79,11 @@ export const CrudCohortNotesViewer: React.FC = () => {
 
   return (
     <div className="ref-theme ref-layout-container">
-      {/* ── MOBILE SIDEBAR TOGGLE ── */}
-      <div className="md:hidden sticky top-0 z-30 p-3 bg-[var(--sidebar-bg)] flex justify-between items-center shadow-sm">
-        <div className="flex items-center gap-2" style={{ color: 'var(--accent)' }}>
-          <span className="font-bold uppercase tracking-widest" style={{fontFamily: 'var(--font-ibm)', fontSize: '10px'}}>Curriculum</span>
-        </div>
-        <button 
-          onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-          className="px-3 py-1.5 border rounded text-xs font-semibold"
-          style={{ borderColor: 'rgba(255,255,255,0.2)', color: 'rgba(255,255,255,0.7)', backgroundColor: 'transparent' }}
-        >
-          {isSidebarOpen ? 'Hide' : 'Show'}
-        </button>
-      </div>
+      <MobileContentsToggle isOpen={isSidebarOpen} onToggle={() => setIsSidebarOpen(!isSidebarOpen)} />
 
       <nav className={`ref-sidebar ${isSidebarOpen ? 'block' : 'hidden'} md:block`}>
         <div className="ref-nav-brand">
-          <div className="logo">CRUD<span className="accent-dot">.</span>101</div>
+          <div className="logo">CRUD 101</div>
         </div>
 
         <div className="ref-nav-group-label">Foundations</div>
@@ -108,8 +97,7 @@ export const CrudCohortNotesViewer: React.FC = () => {
       </nav>
 
       <main className="ref-main-content">
-        <header className="ref-hero animate-fade-up">
-          <div className="ref-hero-eyebrow">Cohort · Backend · Session notes</div>
+        <header className="ref-hero">
           <h1>The lifecycle of <em>data</em></h1>
           <p className="ref-hero-desc">Almost every web application is just a fancy interface over a database. To build them, you need to master the four foundational operations that govern the entire lifecycle of persistent data: Create, Read, Update, and Delete.</p>
           <div className="ref-hero-tags">
@@ -121,7 +109,7 @@ export const CrudCohortNotesViewer: React.FC = () => {
         </header>
 
         {/* ══ 01 ══ */}
-        <section className="ref-section-block animate-fade-up" id="s01">
+        <section className="ref-section-block" id="s01">
           <div className="ref-section-header">
             <div className="ref-section-num-big">01</div>
             <div className="ref-section-header-text">
@@ -142,7 +130,7 @@ export const CrudCohortNotesViewer: React.FC = () => {
         </section>
 
         {/* ══ 02 ══ */}
-        <section className="ref-section-block animate-fade-up" id="s02">
+        <section className="ref-section-block" id="s02">
           <div className="ref-section-header">
             <div className="ref-section-num-big">02</div>
             <div className="ref-section-header-text">
@@ -182,13 +170,12 @@ export const CrudCohortNotesViewer: React.FC = () => {
           </table>
 
           <div className="ref-warning-box">
-            <div className="ref-warning-box-icon">⚠️</div>
             <p className="ref-warning-box-text">Always remember your <code>WHERE</code> clause! Running an <code>UPDATE</code> or <code>DELETE</code> command without a <code>WHERE</code> clause will update or delete <strong>every single row</strong> in the table.</p>
           </div>
         </section>
 
         {/* ══ 03 ══ */}
-        <section className="ref-section-block animate-fade-up" id="s03">
+        <section className="ref-section-block" id="s03">
           <div className="ref-section-header">
             <div className="ref-section-num-big">03</div>
             <div className="ref-section-header-text">
@@ -236,14 +223,14 @@ export const CrudCohortNotesViewer: React.FC = () => {
             </div>
             {quizResults['quiz-crud-01'] && (
               <div className={`ref-quiz-feedback ${quizResults['quiz-crud-01'].isCorrect ? 'correct' : 'incorrect'}`}>
-                {quizResults['quiz-crud-01'].isCorrect ? '✓ Exactly! PATCH updates the resource via the UPDATE SQL command.' : '✗ Try again. Think about what operation "Edit" represents.'}
+                {quizResults['quiz-crud-01'].isCorrect ? 'Exactly! PATCH updates the resource via the UPDATE SQL command.' : 'Try again. Think about what operation "Edit" represents.'}
               </div>
             )}
           </div>
         </section>
 
         {/* ══ 04 ══ */}
-        <section className="ref-section-block animate-fade-up" id="s04">
+        <section className="ref-section-block" id="s04">
           <div className="ref-section-header">
             <div className="ref-section-num-big">04</div>
             <div className="ref-section-header-text">
@@ -270,7 +257,7 @@ export const CrudCohortNotesViewer: React.FC = () => {
         </section>
 
         {/* ══ 05 ══ */}
-        <section className="ref-section-block animate-fade-up" id="s05">
+        <section className="ref-section-block" id="s05">
           <div className="ref-section-header">
             <div className="ref-section-num-big">05</div>
             <div className="ref-section-header-text">
@@ -282,22 +269,22 @@ export const CrudCohortNotesViewer: React.FC = () => {
           <p>Here is how you perform all four CRUD operations using standard ORM libraries in different stacks.</p>
 
           <div className="mt-6">
-            <div className="flex gap-2 mb-2">
+            <div className="flex flex-wrap gap-2 mb-2">
               <button 
                 onClick={() => setActiveLangTab('express')} 
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-all ${activeLangTab === 'express' ? 'bg-[var(--accent)] text-white shadow-sm' : 'bg-slate-800/50 text-slate-400 hover:text-slate-200 hover:bg-slate-800'}`}
+                className={`ref-badge ${activeLangTab === 'express' ? 'ref-badge-accent' : ''}`}
               >Express.js (Mongoose)</button>
               <button 
                 onClick={() => setActiveLangTab('fastapi')} 
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-all ${activeLangTab === 'fastapi' ? 'bg-[var(--accent)] text-white shadow-sm' : 'bg-slate-800/50 text-slate-400 hover:text-slate-200 hover:bg-slate-800'}`}
+                className={`ref-badge ${activeLangTab === 'fastapi' ? 'ref-badge-accent' : ''}`}
               >FastAPI (SQLAlchemy)</button>
               <button 
                 onClick={() => setActiveLangTab('django')} 
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-all ${activeLangTab === 'django' ? 'bg-[var(--accent)] text-white shadow-sm' : 'bg-slate-800/50 text-slate-400 hover:text-slate-200 hover:bg-slate-800'}`}
+                className={`ref-badge ${activeLangTab === 'django' ? 'ref-badge-accent' : ''}`}
               >Django ORM</button>
               <button 
                 onClick={() => setActiveLangTab('springboot')} 
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold tracking-wide transition-all ${activeLangTab === 'springboot' ? 'bg-[var(--accent)] text-white shadow-sm' : 'bg-slate-800/50 text-slate-400 hover:text-slate-200 hover:bg-slate-800'}`}
+                className={`ref-badge ${activeLangTab === 'springboot' ? 'ref-badge-accent' : ''}`}
               >Spring Data JPA</button>
             </div>
 
