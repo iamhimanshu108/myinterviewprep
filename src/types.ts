@@ -54,6 +54,8 @@ export interface UserProgress {
 export type ViewMode = 'workflow' | 'questions' | 'practice';
 export type BackendWorkflowTopic = 
   | 'mvc'
+  | 'rest'
+  | 'typescript'
   | 'api'
   | 'auth' 
   | 'crud' 
