@@ -1,20 +1,4 @@
-import { TechStack } from '../types';
-
-export interface PracticeQuestion {
-  q: string;
-  a: string;
-}
-
-export interface PracticeSection {
-  id: string;
-  title: string;
-  questions: PracticeQuestion[];
-}
-
-export interface PracticeGroup {
-  group: string;
-  sections: PracticeSection[];
-}
+import { PracticeGroup, TechStack } from '../types';
 
 export const PRACTICE_DATA: Partial<Record<TechStack, PracticeGroup[]>> = {
   javascript: [

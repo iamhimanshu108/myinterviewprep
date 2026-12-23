@@ -144,3 +144,26 @@ export interface WorkflowTopicData {
     solution: string;
   }[];
 }
+
+export interface PracticeQuestion {
+  q: string;
+  a: string;
+}
+
+export interface PracticeSection {
+  id: string;
+  title: string;
+  questions: PracticeQuestion[];
+}
+
+export interface PracticeGroup {
+  group: string;
+  sections: PracticeSection[];
+}
+
+/** Everything the admin panel can edit. */
+export interface SiteContent {
+  questions: Question[];
+  practice: Partial<Record<TechStack, PracticeGroup[]>>;
+  flows: Record<string, WorkflowTopicData>;
+}

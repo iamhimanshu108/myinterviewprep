@@ -13,7 +13,7 @@ import {
   Boxes
 } from 'lucide-react';
 import { BackendWorkflowTopic } from '../types';
-import { BACKEND_WORKFLOWS } from '../data/backendWorkflowsData';
+import { useContent } from '../lib/content';
 import { VsCodeSnippet } from './VsCodeSnippet';
 import { WorkflowCodebase } from '../types';
 
@@ -22,7 +22,7 @@ interface BackendWorkflowViewerProps {
 }
 
 export const BackendWorkflowViewer: React.FC<BackendWorkflowViewerProps> = ({ selectedTopic }) => {
-  const currentTopicData = BACKEND_WORKFLOWS[selectedTopic];
+  const currentTopicData = useContent()?.flows[selectedTopic];
 
   const [activeSectionId, setActiveSectionId] = useState<string>('');
   const [selectedFramework, setSelectedFramework] = useState<string>('all');
