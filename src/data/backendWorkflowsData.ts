@@ -29,7 +29,7 @@ import { dockerWorkflow } from './workflows/docker';
 import { cicdWorkflow } from './workflows/cicd';
 import { monitoringWorkflow } from './workflows/monitoring';
 
-export const BACKEND_WORKFLOWS: Record<BackendWorkflowTopic, WorkflowTopicData> = {
+export const BACKEND_WORKFLOWS: Partial<Record<BackendWorkflowTopic, WorkflowTopicData>> = {
   mvc: mvcWorkflow,
   crud: crudWorkflow,
   auth: authWorkflow,

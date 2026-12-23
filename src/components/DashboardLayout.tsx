@@ -356,8 +356,7 @@ export function DashboardLayout() {
             <NetworkingCohortNotesViewer />
           ) : (
             <BackendWorkflowViewer 
-              initialTopic={backendWorkflowTopic} 
-              onTopicChange={setBackendWorkflowTopic}
+              selectedTopic={backendWorkflowTopic} 
             />
           )}
         </div>
